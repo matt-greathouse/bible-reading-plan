@@ -152,7 +152,7 @@ struct ReadingPlanSelectionView: View {
         .scrollPosition($position)
     }
 
-    @ViewBuilder private func section(_ title: String, items: [CatalogPlan], paused: Bool) {
+    @ViewBuilder private func section(_ title: String, items: [CatalogPlan], paused: Bool) -> some View {
         Text("\(title) (\(items.count))").font(.title3.bold()).accessibilityAddTraits(.isHeader)
         ForEach(items) { item in
             if let reading = store.reading(for: item.id) {
