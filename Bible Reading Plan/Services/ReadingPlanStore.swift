@@ -13,7 +13,6 @@ final class ReadingPlanStore: ObservableObject {
     @Published private(set) var pendingCount = 0
     @Published private(set) var loadErrors: [String] = []
     @Published var errorMessage: String?
-    @Published private(set) var isWorking = false
 
     let reminders: ReadingReminderManager
     let preferences: UserDefaults
@@ -24,7 +23,6 @@ final class ReadingPlanStore: ObservableObject {
     private var observers: Set<AnyCancellable> = []
     private var lastSnapshot: ReadingPlanSnapshot?
     private var isPreview = false
-    private var pendingPickerDays: [String: (index: Int, token: UUID)] = [:]
     let uiTesting: Bool
 
     init(repository: ReadingPlanRepository?, cloud: any ReadingPlanCloudTransport,
@@ -53,20 +51,20 @@ final class ReadingPlanStore: ObservableObject {
     }
 
     static func live() -> ReadingPlanStore {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--ui-testing") || NSClassFromString("XCTestCase") != nil {
-            let name = ProcessInfo.processInfo.environment["UITEST_SESSION"] ?? UUID().uuidString
-            let prefs = UserDefaults(suiteName: "BibleReadingPlan.UITests." + name)!
-            let root = FileManager.default.temporaryDirectory.appendingPathComponent("UITest-" + name)
-            if ProcessInfo.processInfo.arguments.contains("--reset-test-state") {
-                try? FileManager.default.removeItem(at: root)
-                prefs.removePersistentDomain(forName: "BibleReadingPlan.UITests." + name)
-            }
-            let repository = ReadingPlanRepository(directory: root, bundled: ReadingPlan.previewPlans)
-            return ReadingPlanStore(repository: repository, cloud: OfflineReadingPlanCloud(), preferences: prefs, uiTesting: true)
-        }
-        #endif
         do {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--ui-testing") || NSClassFromString("XCTestCase") != nil {
+                let name = ProcessInfo.processInfo.environment["UITEST_SESSION"] ?? UUID().uuidString
+                let prefs = UserDefaults(suiteName: "BibleReadingPlan.UITests." + name)!
+                let root = FileManager.default.temporaryDirectory.appendingPathComponent("UITest-" + name)
+                if ProcessInfo.processInfo.arguments.contains("--reset-test-state") {
+                    try? FileManager.default.removeItem(at: root)
+                    prefs.removePersistentDomain(forName: "BibleReadingPlan.UITests." + name)
+                }
+                let repository = try ReadingPlanRepository(directory: root, bundled: PlanCodec.bundledPlans())
+                return ReadingPlanStore(repository: repository, cloud: OfflineReadingPlanCloud(), preferences: prefs, uiTesting: true)
+            }
+            #endif
             return ReadingPlanStore(repository: try .live(), cloud: AppleReadingPlanCloud(),
                                     preferences: AppGroup.defaults, observeCloud: true,
                                     reloadWidgets: { WidgetCenter.shared.reloadAllTimelines() })
@@ -96,8 +94,6 @@ final class ReadingPlanStore: ObservableObject {
         guard !isPreview else { return }
         await enqueue { store in
             guard let repository = store.repository, let coordinator = store.coordinator else { return }
-            store.isWorking = true
-            defer { store.isWorking = false }
             do {
                 // Show today's reading immediately without superseding a pending cloud edit.
                 var local = try await Task.detached { try repository.load() }.value
@@ -127,43 +123,34 @@ final class ReadingPlanStore: ObservableObject {
     }
 
     func reconcileReminders() async {
-        let deleted = Set(lastSnapshot?.imports.values.filter(\.deleted).map(\.id) ?? [])
+        var deleted = Set(lastSnapshot?.imports.values.filter(\.deleted).map(\.id) ?? [])
+        // Removing a plan clears its local schedule, even if the removal synced from another device.
+        deleted.formUnion(reminders.configurations.keys.filter { id in
+            state.membership(of: id) == .available && plans.contains { $0.id == id }
+        })
         await reminders.reconcile(plans: plans, selected: state.selectedPlanIDs, deleted: deleted,
                                   app: BibleApp.migrate(in: preferences))
     }
 
-    func select(_ id: String, enabled: Bool) async {
-        if isPreview { Self.editSelection(&state, id: id, enabled: enabled); await reconcileReminders(); return }
-        await mutate { repository in
-            try repository.editToday { Self.editSelection(&$0, id: id, enabled: enabled) }
+    func changeMembership(_ membership: PlanMembership, for id: String) async {
+        if isPreview {
+            state.setMembership(membership, for: id)
+            await reconcileReminders()
+            return
         }
-    }
-
-    /// Picker bindings need a synchronous value while persistence/network work is queued.
-    /// Preserve the most recent gesture across publications from earlier queued edits.
-    func chooseDay(_ index: Int, for id: String) {
-        guard let plan = plans.first(where: { $0.id == id })?.plan else { return }
-        let day = min(max(0, index), max(0, plan.days.count - 1))
-        guard state.progressByPlan[id] != day else { return }
-        let token = UUID()
-        pendingPickerDays[id] = (day, token)
-        state.progressByPlan[id] = day
-        Task {
-            if !isPreview {
-                await mutate({ repository in
-                    try repository.editToday { $0.progressByPlan[id] = day }
-                }, onlyIf: { $0.pendingPickerDays[id]?.token == token })
-            }
-            if pendingPickerDays[id]?.token == token {
-                pendingPickerDays.removeValue(forKey: id)
-                if let snapshot = lastSnapshot { publish(snapshot) }
-            }
+        await mutate { repository in
+            try repository.editToday { $0.setMembership(membership, for: id) }
         }
     }
 
     func setDay(_ index: Int, for id: String) async {
         if isPreview { state.progressByPlan[id] = index; return }
-        await mutate { repository in try repository.editToday { $0.progressByPlan[id] = index } }
+        await mutate { repository in
+            try repository.editToday {
+                guard $0.membership(of: id) != .available else { return }
+                $0.progressByPlan[id] = index
+            }
+        }
     }
 
     func importPlan(from url: URL) async {
@@ -185,23 +172,9 @@ final class ReadingPlanStore: ObservableObject {
         await mutate { try $0.delete(id: id) }
     }
 
-    private nonisolated static func editSelection(_ state: inout ReadingPlanState, id: String, enabled: Bool) {
-        if enabled {
-            guard !state.selectedPlanIDs.contains(id) else { return }
-            state.selectedPlanIDs.append(id)
-            state.progressByPlan[id] = 0
-        } else {
-            state.selectedPlanIDs.removeAll { $0 == id }
-            state.progressByPlan.removeValue(forKey: id)
-        }
-    }
-
-    private func mutate(_ operation: @escaping @Sendable (ReadingPlanRepository) throws -> ReadingPlanSnapshot,
-                        onlyIf shouldRun: @escaping @MainActor (ReadingPlanStore) -> Bool = { _ in true }) async {
+    private func mutate(_ operation: @escaping @Sendable (ReadingPlanRepository) throws -> ReadingPlanSnapshot) async {
         await enqueue { store in
-            guard shouldRun(store), let repository = store.repository else { return }
-            store.isWorking = true
-            defer { store.isWorking = false }
+            guard let repository = store.repository else { return }
             do {
                 let snapshot = try await Task.detached { try operation(repository) }.value
                 let changed = store.lastSnapshot?.envelope != snapshot.envelope || store.lastSnapshot?.imports != snapshot.imports
@@ -232,12 +205,10 @@ final class ReadingPlanStore: ObservableObject {
 
     private func publish(_ snapshot: ReadingPlanSnapshot, reconcileReminders: Bool = true) {
         let newPlans = snapshot.catalog(bundled: repository?.bundled ?? [])
-        var visibleState = snapshot.envelope.state
-        for (id, pending) in pendingPickerDays where visibleState.selectedPlanIDs.contains(id) && newPlans.contains(where: { $0.id == id }) {
-            visibleState.progressByPlan[id] = pending.index
-        }
+        let visibleState = snapshot.envelope.state
         let changed = lastSnapshot?.envelope.state != snapshot.envelope.state || plans != newPlans
-        let remindersChanged = state.selectedPlanIDs != visibleState.selectedPlanIDs || plans != newPlans ||
+        let removedProgress = state.progressByPlan.keys.contains { visibleState.progressByPlan[$0] == nil }
+        let remindersChanged = removedProgress || state.selectedPlanIDs != visibleState.selectedPlanIDs || plans != newPlans ||
             lastSnapshot?.imports.values.filter(\.deleted).map(\.id).sorted() != snapshot.imports.values.filter(\.deleted).map(\.id).sorted()
         if state != visibleState { state = visibleState }
         if plans != newPlans { plans = newPlans }

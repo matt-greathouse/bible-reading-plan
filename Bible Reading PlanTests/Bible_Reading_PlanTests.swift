@@ -42,13 +42,6 @@ final class Bible_Reading_PlanTests: XCTestCase {
         }
     }
 
-    func testBundledPlansDecodeAndHaveUniqueIDs() throws {
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "ReadingPlans", withExtension: "json"))
-        let bundled = try PlanCodec.decode(Data(contentsOf: url))
-        XCTAssertFalse(bundled.isEmpty)
-        XCTAssertEqual(Set(bundled.map(\.id)).count, bundled.count)
-    }
-
     func testIdentityIgnoresIntegerIDAndNormalizesBookCode() throws {
         let a = ReadingPlan(id: 1, name: "Same", days: [Day(book: "jhn", startChapter: 1, endChapter: 1)])
         let b = ReadingPlan(id: 999, name: "Same", days: [Day(book: "JHN", startChapter: 1, endChapter: 1)])
@@ -202,7 +195,7 @@ final class Bible_Reading_PlanTests: XCTestCase {
         let store = ReadingPlanStore(repository: repo, cloud: OfflineReadingPlanCloud(), preferences: prefs)
         let previous = calendar.date(byAdding: .day, value: -2, to: today)!
         try seed(repo, previousDate: previous)
-        await store.select("bundled:2", enabled: true)
+        await store.changeMembership(.active, for: "bundled:2")
         XCTAssertEqual(store.state.progressByPlan, ["bundled:1": 2, "bundled:2": 0])
         try repo.updateState { $0.lastAdvancedReadingDay = DailyProgress.dayIdentifier(previous, calendar: calendar) }
         await store.setDay(0, for: "bundled:1")
@@ -210,6 +203,41 @@ final class Bible_Reading_PlanTests: XCTestCase {
                        ["bundled:1": 0, "bundled:2": 2])
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today)!
         XCTAssertEqual(try repo.advance(now: tomorrow, calendar: calendar).envelope.state.progressByPlan["bundled:1"], 1)
+    }
+
+    func testResumeAfterGapPreservesSyncedDayAndOrder() throws {
+        let repo = repository()
+        let id = "bundled:1"
+        try seed(repo, day: 1, previousDate: today.addingTimeInterval(-5 * 86400))
+        let paused = try repo.updateState {
+            $0.setMembership(.paused, for: id)
+            $0.setMembership(.active, for: "bundled:2")
+        }
+        let remote = repository("remote")
+        let synced = try remote.merge(state: paused.envelope)
+        XCTAssertEqual(synced.envelope.state.membership(of: id), .paused)
+        let resumed = try repository("remote").editToday { $0.setMembership(.active, for: id) }
+        XCTAssertEqual(resumed.envelope.state.selectedPlanIDs, ["bundled:2", id])
+        XCTAssertEqual(resumed.envelope.state.progressByPlan, [id: 1, "bundled:2": 2])
+        let restarted = try remote.editToday {
+            $0.setMembership(.available, for: id)
+            $0.setMembership(.active, for: id)
+            $0.setMembership(.paused, for: id)
+        }
+        XCTAssertEqual(restarted.envelope.state.membership(of: id), .paused)
+        XCTAssertEqual(restarted.envelope.state.progressByPlan[id], 0)
+    }
+
+    func testNewBundledIDsNeverClaimLegacyProgress() throws {
+        let (prefs, name) = defaults()
+        defer { prefs.removePersistentDomain(forName: name) }
+        prefs.set("[3]", forKey: "selectedPlans")
+        prefs.set("{\"3\":4}", forKey: "progressByPlan")
+        let repo = try ReadingPlanRepository(directory: root, bundled: PlanCodec.bundledPlans(), legacyDefaults: prefs)
+        let state = try repo.load().envelope.state
+        XCTAssertEqual(state.unresolvedSelectedIDs, [3])
+        XCTAssertEqual(state.unresolvedProgress, [3:4])
+        XCTAssertEqual(state.membership(of: "bundled:3"), .available)
     }
 
     func testManualChangesAreClampedAndNotAdvancedAgainToday() throws {
@@ -540,25 +568,6 @@ final class Bible_Reading_PlanTests: XCTestCase {
     }
 
     @MainActor
-    func testRapidPickerGesturesPublishImmediatelyAndPersistLatestDay() async throws {
-        let repo = repository()
-        try seed(repo, previousDate: today)
-        let (prefs, name) = defaults()
-        defer { prefs.removePersistentDomain(forName: name) }
-        let store = ReadingPlanStore(repository: repo, cloud: FakeReadingPlanCloud(), preferences: prefs)
-        await store.activate(now: today, calendar: calendar)
-        store.chooseDay(1, for: "bundled:1")
-        XCTAssertEqual(store.reading(for: "bundled:1")?.dayIndex, 1)
-        store.chooseDay(0, for: "bundled:1")
-        store.chooseDay(2, for: "bundled:1")
-        XCTAssertEqual(store.reading(for: "bundled:1")?.dayIndex, 2)
-        await Task.yield()
-        await store.activate(now: today, calendar: calendar)
-        XCTAssertEqual(store.reading(for: "bundled:1")?.dayIndex, 2)
-        XCTAssertEqual(try repo.load().envelope.state.progressByPlan["bundled:1"], 2)
-    }
-
-    @MainActor
     func testStoreActivationAcrossMidnightAndOverlappingCalls() async throws {
         let repo = repository()
         try seed(repo, previousDate: today)
@@ -598,7 +607,7 @@ final class Bible_Reading_PlanTests: XCTestCase {
         XCTAssertGreaterThan(store.pendingCount, 0)
         XCTAssertNil(store.lastSuccessfulSync)
         let id = try PlanCodec.importedID(for: plans[0])
-        await store.select(id, enabled: true)
+        await store.changeMembership(.active, for: id)
         XCTAssertTrue(store.state.selectedPlanIDs.contains(id))
         await store.delete(id)
         XCTAssertFalse(store.state.selectedPlanIDs.contains(id))

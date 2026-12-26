@@ -24,7 +24,7 @@ struct ContentView: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         if store.state.selectedPlanIDs.isEmpty && store.state.unresolvedSelectedIDs.isEmpty {
-                            EmptyReadingPlansView()
+                            EmptyReadingPlansView { navigationPath.append("discover-plans") }
                                 .padding(.top, 96)
                                 .frame(maxWidth: .infinity)
                         } else {
@@ -77,7 +77,9 @@ struct ContentView: View {
                     }
                 }
             }
-            .navigationDestination(for: String.self) { _ in ReadingPlanSelectionView(store: store) }
+            .navigationDestination(for: String.self) { destination in
+                ReadingPlanSelectionView(store: store, discover: destination == "discover-plans")
+            }
             .onAppear {
                 guard !hasAppeared else { return }
                 if reduceMotion { hasAppeared = true }
@@ -121,6 +123,7 @@ struct ContentView: View {
 }
 
 private struct EmptyReadingPlansView: View {
+    let discover: () -> Void
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: "book.closed")
@@ -132,11 +135,15 @@ private struct EmptyReadingPlansView: View {
             Text("Select Reading Plans")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(ReadingPlanTheme.primaryText)
-            Text("Choose one or more plans from the menu to see today’s readings here.")
+            Text("Choose one or more plans to see today’s readings here.")
                 .font(.subheadline)
                 .foregroundStyle(ReadingPlanTheme.secondaryText)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 290)
+            Button("Discover Plans", action: discover)
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .accessibilityIdentifier("discover-empty")
         }
         .padding(28)
     }

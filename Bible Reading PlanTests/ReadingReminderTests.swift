@@ -91,20 +91,6 @@ final class ReadingReminderTests: XCTestCase {
         XCTAssertEqual((weekly.trigger as? UNCalendarNotificationTrigger)?.dateComponents.weekday, 4)
     }
 
-    func testDeselectionPausesReselectionResumesAndDeletionRemovesPreferences() async throws {
-        try await manager.save(PlanReminder(enabled: true), for: "bundled:1")
-        await reconcile()
-        await reconcile(selected: [])
-        XCTAssertTrue(client.requests.isEmpty)
-        XCTAssertTrue(manager.configuration(for: "bundled:1").enabled)
-        await reconcile()
-        XCTAssertEqual(client.requests.count, 1)
-        await reconcile(selected: [], deleted: ["bundled:1"])
-        XCTAssertTrue(client.requests.isEmpty)
-        XCTAssertNil(manager.configurations["bundled:1"])
-        XCTAssertFalse(client.removedDelivered.isEmpty)
-    }
-
     func testEditsCancelOldDaysAndUpdateDestinationCopy() async throws {
         try await manager.save(PlanReminder(enabled: true, weekdays: [2, 4]), for: "bundled:1")
         await reconcile()
@@ -294,6 +280,34 @@ final class ReadingReminderTests: XCTestCase {
         await Task.yield()
         XCTAssertEqual(client.authorizationReads, 1)
         XCTAssertEqual(store.reading(for: "bundled:1")?.dayIndex, 1)
+    }
+
+    func testPauseResumeAndRemovalReconcileNotifications() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let repo = ReadingPlanRepository(directory: root, bundled: ReadingPlan.previewPlans)
+        let store = ReadingPlanStore(repository: repo, cloud: OfflineReadingPlanCloud(),
+                                     preferences: preferences, notificationClient: client)
+        await store.activate()
+        let id = "bundled:1"
+        await store.changeMembership(.active, for: id)
+        let schedule = PlanReminder(enabled: true, hour: 7, minute: 15, weekdays: [2, 4])
+        try await store.reminders.save(schedule, for: id)
+        await store.reconcileReminders()
+        XCTAssertEqual(client.requests.count, 2)
+        await store.changeMembership(.paused, for: id)
+        await store.reconcileReminders()
+        XCTAssertTrue(client.requests.isEmpty)
+        XCTAssertFalse(client.removedDelivered.isEmpty)
+        XCTAssertEqual(store.reminders.configuration(for: id), schedule)
+        await store.changeMembership(.active, for: id)
+        await store.reconcileReminders()
+        XCTAssertEqual(client.requests.count, 2)
+        await store.changeMembership(.paused, for: id)
+        await store.changeMembership(.available, for: id)
+        await store.reconcileReminders()
+        XCTAssertTrue(client.requests.isEmpty)
+        XCTAssertNil(store.reminders.configurations[id])
     }
 
     func testRoutingRefreshesLocalReadingWithoutCloudActivation() async throws {

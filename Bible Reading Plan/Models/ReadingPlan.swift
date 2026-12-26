@@ -5,6 +5,10 @@ struct ReadingPlan: Codable, Equatable, Sendable {
     let id: Int
     let name: String
     let days: [Day]
+    var category: String?
+    var shortDescription: String?
+    var fullDescription: String?
+    var dailyCommitment: String?
 }
 
 extension ReadingPlan {
@@ -61,6 +65,13 @@ enum PlanError: LocalizedError {
 }
 
 enum PlanCodec {
+    static func bundledPlans() throws -> [ReadingPlan] {
+        guard let url = Bundle.main.url(forResource: "ReadingPlans", withExtension: "json") else {
+            throw PlanError.storageUnavailable
+        }
+        return try decode(Data(contentsOf: url))
+    }
+
     static func decode(_ data: Data) throws -> [ReadingPlan] {
         let decoder = JSONDecoder()
         let plans: [ReadingPlan]
@@ -90,7 +101,13 @@ enum PlanCodec {
             }
             return Day(book: book, startChapter: day.startChapter, endChapter: day.endChapter)
         }
-        return ReadingPlan(id: plan.id, name: name, days: days)
+        func trimmed(_ value: String?) -> String? {
+            guard let text = value?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+            return text
+        }
+        return ReadingPlan(id: plan.id, name: name, days: days, category: trimmed(plan.category),
+                           shortDescription: trimmed(plan.shortDescription), fullDescription: trimmed(plan.fullDescription),
+                           dailyCommitment: trimmed(plan.dailyCommitment))
     }
 
     static func importedID(for plan: ReadingPlan) throws -> String {
@@ -103,6 +120,10 @@ enum PlanCodec {
     }
 }
 
+enum PlanMembership: Sendable {
+    case available, active, paused
+}
+
 struct ReadingPlanState: Codable, Equatable, Sendable {
     var selectedPlanIDs: [String] = []
     var progressByPlan: [String: Int] = [:]
@@ -110,6 +131,32 @@ struct ReadingPlanState: Codable, Equatable, Sendable {
     // Unresolvable integer IDs are device-local: never guess which import they meant.
     var unresolvedSelectedIDs: [Int] = []
     var unresolvedProgress: [Int: Int] = [:]
+
+    // Only active plans advance. Retaining a day (including day zero) records a pause
+    // without changing the shared app/widget snapshot or the iCloud state format.
+    func membership(of id: String) -> PlanMembership {
+        if selectedPlanIDs.contains(id) { return .active }
+        return progressByPlan[id] == nil ? .available : .paused
+    }
+
+    @discardableResult
+    mutating func setMembership(_ next: PlanMembership, for id: String) -> Bool {
+        let current = membership(of: id)
+        guard current != next else { return false }
+        switch next {
+        case .active:
+            selectedPlanIDs.append(id)
+            if current == .available { progressByPlan[id] = 0 }
+        case .paused:
+            guard current == .active else { return false }
+            selectedPlanIDs.removeAll { $0 == id }
+            if progressByPlan[id] == nil { progressByPlan[id] = 0 }
+        case .available:
+            selectedPlanIDs.removeAll { $0 == id }
+            progressByPlan[id] = nil
+        }
+        return true
+    }
 }
 
 struct StateEnvelope: Codable, Equatable, Sendable {
