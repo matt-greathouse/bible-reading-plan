@@ -2,6 +2,10 @@
   {
     "id": 1,
     "name": "Weekly Variety Plan",
+    "category": "The Big Picture",
+    "shortDescription": "Rotate through letters, history, poetry, and more in a weekly rhythm.",
+    "fullDescription": "Each week brings seven kinds of reading. Start with a letter, move to the Law and history, then read Psalms, wisdom, prophecy, and the Gospels or Acts.",
+    "dailyCommitment": "1–7 chapters a day",
     "days": [
       {
         "book": "ROM",
@@ -1828,6 +1832,10 @@
   {
     "id": 2,
     "name": "Basic Reading Plan",
+    "category": "The Big Picture",
+    "shortDescription": "Read straight through the Bible from Genesis to Revelation.",
+    "fullDescription": "Stay with each book until you finish it, then move to the next in Bible order. Most days cover three or four chapters, with a few shorter readings.",
+    "dailyCommitment": "Usually 3–4 chapters a day",
     "days": [
       {
         "book": "GEN",
@@ -3653,6 +3661,2386 @@
         "book": "REV",
         "startChapter": 20,
         "endChapter": 22
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Meet Jesus",
+    "category": "Getting Started",
+    "shortDescription": "Meet Jesus through seven encounters in the Gospels.",
+    "fullDescription": "Begin on the banks of the Jordan. Watch Jesus call his first disciples, share meals with outsiders, and speak with a grieving friend.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "MRK",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "LUK",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "JHN",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "LUK",
+        "startChapter": 19,
+        "endChapter": 19
+      },
+      {
+        "book": "JHN",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "LUK",
+        "startChapter": 23,
+        "endChapter": 23
+      },
+      {
+        "book": "JHN",
+        "startChapter": 20,
+        "endChapter": 20
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "The Sermon on the Mount",
+    "category": "Getting Started",
+    "shortDescription": "Spend three days with Jesus’ teachings on everyday life.",
+    "fullDescription": "Read Matthew 5–7 in order, from the Beatitudes to the story of two builders. Look for what Jesus says about prayer, worry, and how to treat others.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "MAT",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "MAT",
+        "startChapter": 6,
+        "endChapter": 6
+      },
+      {
+        "book": "MAT",
+        "startChapter": 7,
+        "endChapter": 7
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "The Story of Ruth",
+    "category": "Getting Started",
+    "shortDescription": "Follow Ruth and Naomi as they make a new home in Bethlehem.",
+    "fullDescription": "Read the entire book of Ruth in four sittings. Notice the small acts of loyalty that change the future of a family.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "RUT",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "RUT",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "RUT",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "RUT",
+        "startChapter": 4,
+        "endChapter": 4
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Mark in 16 Days",
+    "category": "Getting Started",
+    "shortDescription": "Follow Jesus from his baptism in the Jordan to the empty tomb.",
+    "fullDescription": "Read the shortest Gospel in order. Watch how the disciples respond as Jesus heals, teaches in parables, and turns toward Jerusalem.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "MRK",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "MRK",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "MRK",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "MRK",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "MRK",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "MRK",
+        "startChapter": 6,
+        "endChapter": 6
+      },
+      {
+        "book": "MRK",
+        "startChapter": 7,
+        "endChapter": 7
+      },
+      {
+        "book": "MRK",
+        "startChapter": 8,
+        "endChapter": 8
+      },
+      {
+        "book": "MRK",
+        "startChapter": 9,
+        "endChapter": 9
+      },
+      {
+        "book": "MRK",
+        "startChapter": 10,
+        "endChapter": 10
+      },
+      {
+        "book": "MRK",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "MRK",
+        "startChapter": 12,
+        "endChapter": 12
+      },
+      {
+        "book": "MRK",
+        "startChapter": 13,
+        "endChapter": 13
+      },
+      {
+        "book": "MRK",
+        "startChapter": 14,
+        "endChapter": 14
+      },
+      {
+        "book": "MRK",
+        "startChapter": 15,
+        "endChapter": 15
+      },
+      {
+        "book": "MRK",
+        "startChapter": 16,
+        "endChapter": 16
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Psalms for Hard Days",
+    "category": "Life & Faith",
+    "shortDescription": "Find words to pray when you feel forgotten, afraid, or worn out.",
+    "fullDescription": "Start with the question “How long?” in Psalm 13. Over the next six days, read prayers of grief, fear, and trust. The week closes with the quiet image of a shepherd in Psalm 23.",
+    "dailyCommitment": "1 psalm a day",
+    "days": [
+      {
+        "book": "PSA",
+        "startChapter": 13,
+        "endChapter": 13
+      },
+      {
+        "book": "PSA",
+        "startChapter": 42,
+        "endChapter": 42
+      },
+      {
+        "book": "PSA",
+        "startChapter": 56,
+        "endChapter": 56
+      },
+      {
+        "book": "PSA",
+        "startChapter": 77,
+        "endChapter": 77
+      },
+      {
+        "book": "PSA",
+        "startChapter": 130,
+        "endChapter": 130
+      },
+      {
+        "book": "PSA",
+        "startChapter": 46,
+        "endChapter": 46
+      },
+      {
+        "book": "PSA",
+        "startChapter": 23,
+        "endChapter": 23
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "When You’re Anxious",
+    "category": "Life & Faith",
+    "shortDescription": "Explore what Scripture says about worry, peace, and trust.",
+    "fullDescription": "Begin with Jesus’ words about the birds and flowers. Then read prayers and letters written by people who knew uncertainty firsthand.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "MAT",
+        "startChapter": 6,
+        "endChapter": 6
+      },
+      {
+        "book": "PSA",
+        "startChapter": 94,
+        "endChapter": 94
+      },
+      {
+        "book": "PHP",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "ISA",
+        "startChapter": 41,
+        "endChapter": 41
+      },
+      {
+        "book": "PSA",
+        "startChapter": 121,
+        "endChapter": 121
+      },
+      {
+        "book": "1PE",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "JHN",
+        "startChapter": 14,
+        "endChapter": 14
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Forgiveness",
+    "category": "Life & Faith",
+    "shortDescription": "Consider what it means to receive mercy and extend it to others.",
+    "fullDescription": "Read about Joseph facing his brothers, a father welcoming his son, and Jesus teaching Peter about forgiveness.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "GEN",
+        "startChapter": 45,
+        "endChapter": 45
+      },
+      {
+        "book": "PSA",
+        "startChapter": 51,
+        "endChapter": 51
+      },
+      {
+        "book": "LUK",
+        "startChapter": 15,
+        "endChapter": 15
+      },
+      {
+        "book": "MAT",
+        "startChapter": 18,
+        "endChapter": 18
+      },
+      {
+        "book": "LUK",
+        "startChapter": 23,
+        "endChapter": 23
+      },
+      {
+        "book": "COL",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "EPH",
+        "startChapter": 4,
+        "endChapter": 4
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Learning to Pray",
+    "category": "Life & Faith",
+    "shortDescription": "Listen to how Hannah, David, Jesus, and others pray.",
+    "fullDescription": "Explore a different prayer or teaching on prayer each day. Notice the range of requests, from daily bread to courage in the face of danger.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "1SA",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "PSA",
+        "startChapter": 27,
+        "endChapter": 27
+      },
+      {
+        "book": "MAT",
+        "startChapter": 6,
+        "endChapter": 6
+      },
+      {
+        "book": "DAN",
+        "startChapter": 9,
+        "endChapter": 9
+      },
+      {
+        "book": "PSA",
+        "startChapter": 51,
+        "endChapter": 51
+      },
+      {
+        "book": "LUK",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "JHN",
+        "startChapter": 17,
+        "endChapter": 17
+      },
+      {
+        "book": "PSA",
+        "startChapter": 63,
+        "endChapter": 63
+      },
+      {
+        "book": "NEH",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "ACT",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "PSA",
+        "startChapter": 139,
+        "endChapter": 139
+      },
+      {
+        "book": "EPH",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "LUK",
+        "startChapter": 22,
+        "endChapter": 22
+      },
+      {
+        "book": "PSA",
+        "startChapter": 145,
+        "endChapter": 145
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Walking Through Grief",
+    "category": "Life & Faith",
+    "shortDescription": "Read prayers of lament and stories of loss, comfort, and hope.",
+    "fullDescription": "Begin with Job’s friends sitting beside him in silence. Follow the thread of grief through poetry, the Gospels, and letters to the early church.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "JOB",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "PSA",
+        "startChapter": 22,
+        "endChapter": 22
+      },
+      {
+        "book": "LAM",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "PSA",
+        "startChapter": 88,
+        "endChapter": 88
+      },
+      {
+        "book": "JHN",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "PSA",
+        "startChapter": 34,
+        "endChapter": 34
+      },
+      {
+        "book": "2CO",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "ROM",
+        "startChapter": 8,
+        "endChapter": 8
+      },
+      {
+        "book": "1TH",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "REV",
+        "startChapter": 21,
+        "endChapter": 21
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Faith in the Waiting",
+    "category": "Life & Faith",
+    "shortDescription": "Walk alongside people who waited years for an answer.",
+    "fullDescription": "Read about Abraham, Sarah, Joseph, and Hannah. Pay attention to what they do while the outcome is still uncertain.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "GEN",
+        "startChapter": 12,
+        "endChapter": 12
+      },
+      {
+        "book": "GEN",
+        "startChapter": 15,
+        "endChapter": 15
+      },
+      {
+        "book": "GEN",
+        "startChapter": 16,
+        "endChapter": 16
+      },
+      {
+        "book": "GEN",
+        "startChapter": 18,
+        "endChapter": 18
+      },
+      {
+        "book": "GEN",
+        "startChapter": 21,
+        "endChapter": 21
+      },
+      {
+        "book": "GEN",
+        "startChapter": 37,
+        "endChapter": 37
+      },
+      {
+        "book": "GEN",
+        "startChapter": 39,
+        "endChapter": 39
+      },
+      {
+        "book": "GEN",
+        "startChapter": 40,
+        "endChapter": 40
+      },
+      {
+        "book": "GEN",
+        "startChapter": 41,
+        "endChapter": 41
+      },
+      {
+        "book": "1SA",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "1SA",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "PSA",
+        "startChapter": 27,
+        "endChapter": 27
+      },
+      {
+        "book": "ISA",
+        "startChapter": 40,
+        "endChapter": 40
+      },
+      {
+        "book": "LUK",
+        "startChapter": 2,
+        "endChapter": 2
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "A Month of Wisdom",
+    "category": "Books of the Bible",
+    "shortDescription": "Read one chapter of Proverbs each day.",
+    "fullDescription": "Consider how wisdom shapes your words, work, money, and friendships as you move through Proverbs.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "PRO",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "PRO",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "PRO",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "PRO",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "PRO",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "PRO",
+        "startChapter": 6,
+        "endChapter": 6
+      },
+      {
+        "book": "PRO",
+        "startChapter": 7,
+        "endChapter": 7
+      },
+      {
+        "book": "PRO",
+        "startChapter": 8,
+        "endChapter": 8
+      },
+      {
+        "book": "PRO",
+        "startChapter": 9,
+        "endChapter": 9
+      },
+      {
+        "book": "PRO",
+        "startChapter": 10,
+        "endChapter": 10
+      },
+      {
+        "book": "PRO",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "PRO",
+        "startChapter": 12,
+        "endChapter": 12
+      },
+      {
+        "book": "PRO",
+        "startChapter": 13,
+        "endChapter": 13
+      },
+      {
+        "book": "PRO",
+        "startChapter": 14,
+        "endChapter": 14
+      },
+      {
+        "book": "PRO",
+        "startChapter": 15,
+        "endChapter": 15
+      },
+      {
+        "book": "PRO",
+        "startChapter": 16,
+        "endChapter": 16
+      },
+      {
+        "book": "PRO",
+        "startChapter": 17,
+        "endChapter": 17
+      },
+      {
+        "book": "PRO",
+        "startChapter": 18,
+        "endChapter": 18
+      },
+      {
+        "book": "PRO",
+        "startChapter": 19,
+        "endChapter": 19
+      },
+      {
+        "book": "PRO",
+        "startChapter": 20,
+        "endChapter": 20
+      },
+      {
+        "book": "PRO",
+        "startChapter": 21,
+        "endChapter": 21
+      },
+      {
+        "book": "PRO",
+        "startChapter": 22,
+        "endChapter": 22
+      },
+      {
+        "book": "PRO",
+        "startChapter": 23,
+        "endChapter": 23
+      },
+      {
+        "book": "PRO",
+        "startChapter": 24,
+        "endChapter": 24
+      },
+      {
+        "book": "PRO",
+        "startChapter": 25,
+        "endChapter": 25
+      },
+      {
+        "book": "PRO",
+        "startChapter": 26,
+        "endChapter": 26
+      },
+      {
+        "book": "PRO",
+        "startChapter": 27,
+        "endChapter": 27
+      },
+      {
+        "book": "PRO",
+        "startChapter": 28,
+        "endChapter": 28
+      },
+      {
+        "book": "PRO",
+        "startChapter": 29,
+        "endChapter": 29
+      },
+      {
+        "book": "PRO",
+        "startChapter": 30,
+        "endChapter": 30
+      },
+      {
+        "book": "PRO",
+        "startChapter": 31,
+        "endChapter": 31
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "The Early Church",
+    "category": "Books of the Bible",
+    "shortDescription": "Trace the spread of the gospel through Acts.",
+    "fullDescription": "Follow the disciples from Jerusalem to Rome. Look for turning points that bring new people into the early church.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "ACT",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "ACT",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "ACT",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "ACT",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "ACT",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "ACT",
+        "startChapter": 6,
+        "endChapter": 6
+      },
+      {
+        "book": "ACT",
+        "startChapter": 7,
+        "endChapter": 7
+      },
+      {
+        "book": "ACT",
+        "startChapter": 8,
+        "endChapter": 8
+      },
+      {
+        "book": "ACT",
+        "startChapter": 9,
+        "endChapter": 9
+      },
+      {
+        "book": "ACT",
+        "startChapter": 10,
+        "endChapter": 10
+      },
+      {
+        "book": "ACT",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "ACT",
+        "startChapter": 12,
+        "endChapter": 12
+      },
+      {
+        "book": "ACT",
+        "startChapter": 13,
+        "endChapter": 13
+      },
+      {
+        "book": "ACT",
+        "startChapter": 14,
+        "endChapter": 14
+      },
+      {
+        "book": "ACT",
+        "startChapter": 15,
+        "endChapter": 15
+      },
+      {
+        "book": "ACT",
+        "startChapter": 16,
+        "endChapter": 16
+      },
+      {
+        "book": "ACT",
+        "startChapter": 17,
+        "endChapter": 17
+      },
+      {
+        "book": "ACT",
+        "startChapter": 18,
+        "endChapter": 18
+      },
+      {
+        "book": "ACT",
+        "startChapter": 19,
+        "endChapter": 19
+      },
+      {
+        "book": "ACT",
+        "startChapter": 20,
+        "endChapter": 20
+      },
+      {
+        "book": "ACT",
+        "startChapter": 21,
+        "endChapter": 21
+      },
+      {
+        "book": "ACT",
+        "startChapter": 22,
+        "endChapter": 22
+      },
+      {
+        "book": "ACT",
+        "startChapter": 23,
+        "endChapter": 23
+      },
+      {
+        "book": "ACT",
+        "startChapter": 24,
+        "endChapter": 24
+      },
+      {
+        "book": "ACT",
+        "startChapter": 25,
+        "endChapter": 25
+      },
+      {
+        "book": "ACT",
+        "startChapter": 26,
+        "endChapter": 26
+      },
+      {
+        "book": "ACT",
+        "startChapter": 27,
+        "endChapter": 27
+      },
+      {
+        "book": "ACT",
+        "startChapter": 28,
+        "endChapter": 28
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "A Psalm a Day",
+    "category": "Books of the Bible",
+    "shortDescription": "Read through the entire collection of Psalms in order.",
+    "fullDescription": "Make room for both praise and lament. Some days bring a handful of verses, while Psalm 119 offers a longer reading.",
+    "dailyCommitment": "1 psalm a day",
+    "days": [
+      {
+        "book": "PSA",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "PSA",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "PSA",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "PSA",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "PSA",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "PSA",
+        "startChapter": 6,
+        "endChapter": 6
+      },
+      {
+        "book": "PSA",
+        "startChapter": 7,
+        "endChapter": 7
+      },
+      {
+        "book": "PSA",
+        "startChapter": 8,
+        "endChapter": 8
+      },
+      {
+        "book": "PSA",
+        "startChapter": 9,
+        "endChapter": 9
+      },
+      {
+        "book": "PSA",
+        "startChapter": 10,
+        "endChapter": 10
+      },
+      {
+        "book": "PSA",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "PSA",
+        "startChapter": 12,
+        "endChapter": 12
+      },
+      {
+        "book": "PSA",
+        "startChapter": 13,
+        "endChapter": 13
+      },
+      {
+        "book": "PSA",
+        "startChapter": 14,
+        "endChapter": 14
+      },
+      {
+        "book": "PSA",
+        "startChapter": 15,
+        "endChapter": 15
+      },
+      {
+        "book": "PSA",
+        "startChapter": 16,
+        "endChapter": 16
+      },
+      {
+        "book": "PSA",
+        "startChapter": 17,
+        "endChapter": 17
+      },
+      {
+        "book": "PSA",
+        "startChapter": 18,
+        "endChapter": 18
+      },
+      {
+        "book": "PSA",
+        "startChapter": 19,
+        "endChapter": 19
+      },
+      {
+        "book": "PSA",
+        "startChapter": 20,
+        "endChapter": 20
+      },
+      {
+        "book": "PSA",
+        "startChapter": 21,
+        "endChapter": 21
+      },
+      {
+        "book": "PSA",
+        "startChapter": 22,
+        "endChapter": 22
+      },
+      {
+        "book": "PSA",
+        "startChapter": 23,
+        "endChapter": 23
+      },
+      {
+        "book": "PSA",
+        "startChapter": 24,
+        "endChapter": 24
+      },
+      {
+        "book": "PSA",
+        "startChapter": 25,
+        "endChapter": 25
+      },
+      {
+        "book": "PSA",
+        "startChapter": 26,
+        "endChapter": 26
+      },
+      {
+        "book": "PSA",
+        "startChapter": 27,
+        "endChapter": 27
+      },
+      {
+        "book": "PSA",
+        "startChapter": 28,
+        "endChapter": 28
+      },
+      {
+        "book": "PSA",
+        "startChapter": 29,
+        "endChapter": 29
+      },
+      {
+        "book": "PSA",
+        "startChapter": 30,
+        "endChapter": 30
+      },
+      {
+        "book": "PSA",
+        "startChapter": 31,
+        "endChapter": 31
+      },
+      {
+        "book": "PSA",
+        "startChapter": 32,
+        "endChapter": 32
+      },
+      {
+        "book": "PSA",
+        "startChapter": 33,
+        "endChapter": 33
+      },
+      {
+        "book": "PSA",
+        "startChapter": 34,
+        "endChapter": 34
+      },
+      {
+        "book": "PSA",
+        "startChapter": 35,
+        "endChapter": 35
+      },
+      {
+        "book": "PSA",
+        "startChapter": 36,
+        "endChapter": 36
+      },
+      {
+        "book": "PSA",
+        "startChapter": 37,
+        "endChapter": 37
+      },
+      {
+        "book": "PSA",
+        "startChapter": 38,
+        "endChapter": 38
+      },
+      {
+        "book": "PSA",
+        "startChapter": 39,
+        "endChapter": 39
+      },
+      {
+        "book": "PSA",
+        "startChapter": 40,
+        "endChapter": 40
+      },
+      {
+        "book": "PSA",
+        "startChapter": 41,
+        "endChapter": 41
+      },
+      {
+        "book": "PSA",
+        "startChapter": 42,
+        "endChapter": 42
+      },
+      {
+        "book": "PSA",
+        "startChapter": 43,
+        "endChapter": 43
+      },
+      {
+        "book": "PSA",
+        "startChapter": 44,
+        "endChapter": 44
+      },
+      {
+        "book": "PSA",
+        "startChapter": 45,
+        "endChapter": 45
+      },
+      {
+        "book": "PSA",
+        "startChapter": 46,
+        "endChapter": 46
+      },
+      {
+        "book": "PSA",
+        "startChapter": 47,
+        "endChapter": 47
+      },
+      {
+        "book": "PSA",
+        "startChapter": 48,
+        "endChapter": 48
+      },
+      {
+        "book": "PSA",
+        "startChapter": 49,
+        "endChapter": 49
+      },
+      {
+        "book": "PSA",
+        "startChapter": 50,
+        "endChapter": 50
+      },
+      {
+        "book": "PSA",
+        "startChapter": 51,
+        "endChapter": 51
+      },
+      {
+        "book": "PSA",
+        "startChapter": 52,
+        "endChapter": 52
+      },
+      {
+        "book": "PSA",
+        "startChapter": 53,
+        "endChapter": 53
+      },
+      {
+        "book": "PSA",
+        "startChapter": 54,
+        "endChapter": 54
+      },
+      {
+        "book": "PSA",
+        "startChapter": 55,
+        "endChapter": 55
+      },
+      {
+        "book": "PSA",
+        "startChapter": 56,
+        "endChapter": 56
+      },
+      {
+        "book": "PSA",
+        "startChapter": 57,
+        "endChapter": 57
+      },
+      {
+        "book": "PSA",
+        "startChapter": 58,
+        "endChapter": 58
+      },
+      {
+        "book": "PSA",
+        "startChapter": 59,
+        "endChapter": 59
+      },
+      {
+        "book": "PSA",
+        "startChapter": 60,
+        "endChapter": 60
+      },
+      {
+        "book": "PSA",
+        "startChapter": 61,
+        "endChapter": 61
+      },
+      {
+        "book": "PSA",
+        "startChapter": 62,
+        "endChapter": 62
+      },
+      {
+        "book": "PSA",
+        "startChapter": 63,
+        "endChapter": 63
+      },
+      {
+        "book": "PSA",
+        "startChapter": 64,
+        "endChapter": 64
+      },
+      {
+        "book": "PSA",
+        "startChapter": 65,
+        "endChapter": 65
+      },
+      {
+        "book": "PSA",
+        "startChapter": 66,
+        "endChapter": 66
+      },
+      {
+        "book": "PSA",
+        "startChapter": 67,
+        "endChapter": 67
+      },
+      {
+        "book": "PSA",
+        "startChapter": 68,
+        "endChapter": 68
+      },
+      {
+        "book": "PSA",
+        "startChapter": 69,
+        "endChapter": 69
+      },
+      {
+        "book": "PSA",
+        "startChapter": 70,
+        "endChapter": 70
+      },
+      {
+        "book": "PSA",
+        "startChapter": 71,
+        "endChapter": 71
+      },
+      {
+        "book": "PSA",
+        "startChapter": 72,
+        "endChapter": 72
+      },
+      {
+        "book": "PSA",
+        "startChapter": 73,
+        "endChapter": 73
+      },
+      {
+        "book": "PSA",
+        "startChapter": 74,
+        "endChapter": 74
+      },
+      {
+        "book": "PSA",
+        "startChapter": 75,
+        "endChapter": 75
+      },
+      {
+        "book": "PSA",
+        "startChapter": 76,
+        "endChapter": 76
+      },
+      {
+        "book": "PSA",
+        "startChapter": 77,
+        "endChapter": 77
+      },
+      {
+        "book": "PSA",
+        "startChapter": 78,
+        "endChapter": 78
+      },
+      {
+        "book": "PSA",
+        "startChapter": 79,
+        "endChapter": 79
+      },
+      {
+        "book": "PSA",
+        "startChapter": 80,
+        "endChapter": 80
+      },
+      {
+        "book": "PSA",
+        "startChapter": 81,
+        "endChapter": 81
+      },
+      {
+        "book": "PSA",
+        "startChapter": 82,
+        "endChapter": 82
+      },
+      {
+        "book": "PSA",
+        "startChapter": 83,
+        "endChapter": 83
+      },
+      {
+        "book": "PSA",
+        "startChapter": 84,
+        "endChapter": 84
+      },
+      {
+        "book": "PSA",
+        "startChapter": 85,
+        "endChapter": 85
+      },
+      {
+        "book": "PSA",
+        "startChapter": 86,
+        "endChapter": 86
+      },
+      {
+        "book": "PSA",
+        "startChapter": 87,
+        "endChapter": 87
+      },
+      {
+        "book": "PSA",
+        "startChapter": 88,
+        "endChapter": 88
+      },
+      {
+        "book": "PSA",
+        "startChapter": 89,
+        "endChapter": 89
+      },
+      {
+        "book": "PSA",
+        "startChapter": 90,
+        "endChapter": 90
+      },
+      {
+        "book": "PSA",
+        "startChapter": 91,
+        "endChapter": 91
+      },
+      {
+        "book": "PSA",
+        "startChapter": 92,
+        "endChapter": 92
+      },
+      {
+        "book": "PSA",
+        "startChapter": 93,
+        "endChapter": 93
+      },
+      {
+        "book": "PSA",
+        "startChapter": 94,
+        "endChapter": 94
+      },
+      {
+        "book": "PSA",
+        "startChapter": 95,
+        "endChapter": 95
+      },
+      {
+        "book": "PSA",
+        "startChapter": 96,
+        "endChapter": 96
+      },
+      {
+        "book": "PSA",
+        "startChapter": 97,
+        "endChapter": 97
+      },
+      {
+        "book": "PSA",
+        "startChapter": 98,
+        "endChapter": 98
+      },
+      {
+        "book": "PSA",
+        "startChapter": 99,
+        "endChapter": 99
+      },
+      {
+        "book": "PSA",
+        "startChapter": 100,
+        "endChapter": 100
+      },
+      {
+        "book": "PSA",
+        "startChapter": 101,
+        "endChapter": 101
+      },
+      {
+        "book": "PSA",
+        "startChapter": 102,
+        "endChapter": 102
+      },
+      {
+        "book": "PSA",
+        "startChapter": 103,
+        "endChapter": 103
+      },
+      {
+        "book": "PSA",
+        "startChapter": 104,
+        "endChapter": 104
+      },
+      {
+        "book": "PSA",
+        "startChapter": 105,
+        "endChapter": 105
+      },
+      {
+        "book": "PSA",
+        "startChapter": 106,
+        "endChapter": 106
+      },
+      {
+        "book": "PSA",
+        "startChapter": 107,
+        "endChapter": 107
+      },
+      {
+        "book": "PSA",
+        "startChapter": 108,
+        "endChapter": 108
+      },
+      {
+        "book": "PSA",
+        "startChapter": 109,
+        "endChapter": 109
+      },
+      {
+        "book": "PSA",
+        "startChapter": 110,
+        "endChapter": 110
+      },
+      {
+        "book": "PSA",
+        "startChapter": 111,
+        "endChapter": 111
+      },
+      {
+        "book": "PSA",
+        "startChapter": 112,
+        "endChapter": 112
+      },
+      {
+        "book": "PSA",
+        "startChapter": 113,
+        "endChapter": 113
+      },
+      {
+        "book": "PSA",
+        "startChapter": 114,
+        "endChapter": 114
+      },
+      {
+        "book": "PSA",
+        "startChapter": 115,
+        "endChapter": 115
+      },
+      {
+        "book": "PSA",
+        "startChapter": 116,
+        "endChapter": 116
+      },
+      {
+        "book": "PSA",
+        "startChapter": 117,
+        "endChapter": 117
+      },
+      {
+        "book": "PSA",
+        "startChapter": 118,
+        "endChapter": 118
+      },
+      {
+        "book": "PSA",
+        "startChapter": 119,
+        "endChapter": 119
+      },
+      {
+        "book": "PSA",
+        "startChapter": 120,
+        "endChapter": 120
+      },
+      {
+        "book": "PSA",
+        "startChapter": 121,
+        "endChapter": 121
+      },
+      {
+        "book": "PSA",
+        "startChapter": 122,
+        "endChapter": 122
+      },
+      {
+        "book": "PSA",
+        "startChapter": 123,
+        "endChapter": 123
+      },
+      {
+        "book": "PSA",
+        "startChapter": 124,
+        "endChapter": 124
+      },
+      {
+        "book": "PSA",
+        "startChapter": 125,
+        "endChapter": 125
+      },
+      {
+        "book": "PSA",
+        "startChapter": 126,
+        "endChapter": 126
+      },
+      {
+        "book": "PSA",
+        "startChapter": 127,
+        "endChapter": 127
+      },
+      {
+        "book": "PSA",
+        "startChapter": 128,
+        "endChapter": 128
+      },
+      {
+        "book": "PSA",
+        "startChapter": 129,
+        "endChapter": 129
+      },
+      {
+        "book": "PSA",
+        "startChapter": 130,
+        "endChapter": 130
+      },
+      {
+        "book": "PSA",
+        "startChapter": 131,
+        "endChapter": 131
+      },
+      {
+        "book": "PSA",
+        "startChapter": 132,
+        "endChapter": 132
+      },
+      {
+        "book": "PSA",
+        "startChapter": 133,
+        "endChapter": 133
+      },
+      {
+        "book": "PSA",
+        "startChapter": 134,
+        "endChapter": 134
+      },
+      {
+        "book": "PSA",
+        "startChapter": 135,
+        "endChapter": 135
+      },
+      {
+        "book": "PSA",
+        "startChapter": 136,
+        "endChapter": 136
+      },
+      {
+        "book": "PSA",
+        "startChapter": 137,
+        "endChapter": 137
+      },
+      {
+        "book": "PSA",
+        "startChapter": 138,
+        "endChapter": 138
+      },
+      {
+        "book": "PSA",
+        "startChapter": 139,
+        "endChapter": 139
+      },
+      {
+        "book": "PSA",
+        "startChapter": 140,
+        "endChapter": 140
+      },
+      {
+        "book": "PSA",
+        "startChapter": 141,
+        "endChapter": 141
+      },
+      {
+        "book": "PSA",
+        "startChapter": 142,
+        "endChapter": 142
+      },
+      {
+        "book": "PSA",
+        "startChapter": 143,
+        "endChapter": 143
+      },
+      {
+        "book": "PSA",
+        "startChapter": 144,
+        "endChapter": 144
+      },
+      {
+        "book": "PSA",
+        "startChapter": 145,
+        "endChapter": 145
+      },
+      {
+        "book": "PSA",
+        "startChapter": 146,
+        "endChapter": 146
+      },
+      {
+        "book": "PSA",
+        "startChapter": 147,
+        "endChapter": 147
+      },
+      {
+        "book": "PSA",
+        "startChapter": 148,
+        "endChapter": 148
+      },
+      {
+        "book": "PSA",
+        "startChapter": 149,
+        "endChapter": 149
+      },
+      {
+        "book": "PSA",
+        "startChapter": 150,
+        "endChapter": 150
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "name": "John in 21 Days",
+    "category": "Books of the Bible",
+    "shortDescription": "Explore the signs and conversations in John’s Gospel.",
+    "fullDescription": "Begin with the prologue and follow the questions people ask Jesus, from Nicodemus at night to Thomas after the resurrection.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "JHN",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "JHN",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "JHN",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "JHN",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "JHN",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "JHN",
+        "startChapter": 6,
+        "endChapter": 6
+      },
+      {
+        "book": "JHN",
+        "startChapter": 7,
+        "endChapter": 7
+      },
+      {
+        "book": "JHN",
+        "startChapter": 8,
+        "endChapter": 8
+      },
+      {
+        "book": "JHN",
+        "startChapter": 9,
+        "endChapter": 9
+      },
+      {
+        "book": "JHN",
+        "startChapter": 10,
+        "endChapter": 10
+      },
+      {
+        "book": "JHN",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "JHN",
+        "startChapter": 12,
+        "endChapter": 12
+      },
+      {
+        "book": "JHN",
+        "startChapter": 13,
+        "endChapter": 13
+      },
+      {
+        "book": "JHN",
+        "startChapter": 14,
+        "endChapter": 14
+      },
+      {
+        "book": "JHN",
+        "startChapter": 15,
+        "endChapter": 15
+      },
+      {
+        "book": "JHN",
+        "startChapter": 16,
+        "endChapter": 16
+      },
+      {
+        "book": "JHN",
+        "startChapter": 17,
+        "endChapter": 17
+      },
+      {
+        "book": "JHN",
+        "startChapter": 18,
+        "endChapter": 18
+      },
+      {
+        "book": "JHN",
+        "startChapter": 19,
+        "endChapter": 19
+      },
+      {
+        "book": "JHN",
+        "startChapter": 20,
+        "endChapter": 20
+      },
+      {
+        "book": "JHN",
+        "startChapter": 21,
+        "endChapter": 21
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "name": "James in Five Days",
+    "category": "Books of the Bible",
+    "shortDescription": "Explore the connection between faith and daily choices.",
+    "fullDescription": "Read the letter of James in full. Notice how ordinary moments of listening, speaking, and giving put faith into practice.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "JAS",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "JAS",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "JAS",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "JAS",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "JAS",
+        "startChapter": 5,
+        "endChapter": 5
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Women of the Bible",
+    "category": "People & Stories",
+    "shortDescription": "Meet women whose choices shaped the biblical story.",
+    "fullDescription": "Read about Hagar in the wilderness, Miriam by the sea, Deborah under her palm tree, and women in the early church.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "GEN",
+        "startChapter": 16,
+        "endChapter": 16
+      },
+      {
+        "book": "EXO",
+        "startChapter": 15,
+        "endChapter": 15
+      },
+      {
+        "book": "JDG",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "RUT",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "1SA",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "EST",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "LUK",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "JHN",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "JHN",
+        "startChapter": 20,
+        "endChapter": 20
+      },
+      {
+        "book": "ACT",
+        "startChapter": 16,
+        "endChapter": 16
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "name": "The Life of David",
+    "category": "People & Stories",
+    "shortDescription": "Follow David from shepherd to king through victories and failures.",
+    "fullDescription": "Begin with Samuel visiting Bethlehem. Trace David’s friendship with Jonathan, his rise to power, and his response to Nathan.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "1SA",
+        "startChapter": 16,
+        "endChapter": 16
+      },
+      {
+        "book": "1SA",
+        "startChapter": 17,
+        "endChapter": 17
+      },
+      {
+        "book": "1SA",
+        "startChapter": 18,
+        "endChapter": 18
+      },
+      {
+        "book": "1SA",
+        "startChapter": 20,
+        "endChapter": 20
+      },
+      {
+        "book": "1SA",
+        "startChapter": 24,
+        "endChapter": 24
+      },
+      {
+        "book": "1SA",
+        "startChapter": 26,
+        "endChapter": 26
+      },
+      {
+        "book": "2SA",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "2SA",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "2SA",
+        "startChapter": 6,
+        "endChapter": 6
+      },
+      {
+        "book": "2SA",
+        "startChapter": 7,
+        "endChapter": 7
+      },
+      {
+        "book": "2SA",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "2SA",
+        "startChapter": 12,
+        "endChapter": 12
+      },
+      {
+        "book": "PSA",
+        "startChapter": 51,
+        "endChapter": 51
+      },
+      {
+        "book": "1KI",
+        "startChapter": 2,
+        "endChapter": 2
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Joseph and His Brothers",
+    "category": "People & Stories",
+    "shortDescription": "Follow a divided family from Canaan to Egypt.",
+    "fullDescription": "Read the closing chapters of Genesis. Watch a family face betrayal, famine, and the possibility of reconciliation.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "GEN",
+        "startChapter": 37,
+        "endChapter": 37
+      },
+      {
+        "book": "GEN",
+        "startChapter": 38,
+        "endChapter": 38
+      },
+      {
+        "book": "GEN",
+        "startChapter": 39,
+        "endChapter": 39
+      },
+      {
+        "book": "GEN",
+        "startChapter": 40,
+        "endChapter": 40
+      },
+      {
+        "book": "GEN",
+        "startChapter": 41,
+        "endChapter": 41
+      },
+      {
+        "book": "GEN",
+        "startChapter": 42,
+        "endChapter": 42
+      },
+      {
+        "book": "GEN",
+        "startChapter": 43,
+        "endChapter": 43
+      },
+      {
+        "book": "GEN",
+        "startChapter": 44,
+        "endChapter": 44
+      },
+      {
+        "book": "GEN",
+        "startChapter": 45,
+        "endChapter": 45
+      },
+      {
+        "book": "GEN",
+        "startChapter": 46,
+        "endChapter": 46
+      },
+      {
+        "book": "GEN",
+        "startChapter": 47,
+        "endChapter": 47
+      },
+      {
+        "book": "GEN",
+        "startChapter": 48,
+        "endChapter": 48
+      },
+      {
+        "book": "GEN",
+        "startChapter": 49,
+        "endChapter": 49
+      },
+      {
+        "book": "GEN",
+        "startChapter": 50,
+        "endChapter": 50
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "name": "The Bible in 30 Readings",
+    "category": "The Big Picture",
+    "shortDescription": "Trace the main story of Scripture in 30 selected chapters.",
+    "fullDescription": "Start with creation and end with a new heaven and earth. These selections give an overview, with stops at the Exodus, the kings, the prophets, and the early church.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "GEN",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "GEN",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "GEN",
+        "startChapter": 12,
+        "endChapter": 12
+      },
+      {
+        "book": "GEN",
+        "startChapter": 22,
+        "endChapter": 22
+      },
+      {
+        "book": "GEN",
+        "startChapter": 45,
+        "endChapter": 45
+      },
+      {
+        "book": "EXO",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "EXO",
+        "startChapter": 14,
+        "endChapter": 14
+      },
+      {
+        "book": "EXO",
+        "startChapter": 20,
+        "endChapter": 20
+      },
+      {
+        "book": "JOS",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "JDG",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "1SA",
+        "startChapter": 16,
+        "endChapter": 16
+      },
+      {
+        "book": "2SA",
+        "startChapter": 7,
+        "endChapter": 7
+      },
+      {
+        "book": "1KI",
+        "startChapter": 8,
+        "endChapter": 8
+      },
+      {
+        "book": "2KI",
+        "startChapter": 25,
+        "endChapter": 25
+      },
+      {
+        "book": "ISA",
+        "startChapter": 53,
+        "endChapter": 53
+      },
+      {
+        "book": "EZR",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "LUK",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "MRK",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "MAT",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "LUK",
+        "startChapter": 15,
+        "endChapter": 15
+      },
+      {
+        "book": "JHN",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "LUK",
+        "startChapter": 22,
+        "endChapter": 22
+      },
+      {
+        "book": "JHN",
+        "startChapter": 19,
+        "endChapter": 19
+      },
+      {
+        "book": "JHN",
+        "startChapter": 20,
+        "endChapter": 20
+      },
+      {
+        "book": "ACT",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "ACT",
+        "startChapter": 9,
+        "endChapter": 9
+      },
+      {
+        "book": "ROM",
+        "startChapter": 8,
+        "endChapter": 8
+      },
+      {
+        "book": "EPH",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "1CO",
+        "startChapter": 15,
+        "endChapter": 15
+      },
+      {
+        "book": "REV",
+        "startChapter": 21,
+        "endChapter": 21
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "name": "Holy Week",
+    "category": "Seasonal",
+    "shortDescription": "Follow Jesus from the entry into Jerusalem to the resurrection.",
+    "fullDescription": "Read eight chapters from Palm Sunday through Easter morning, moving between Mark, John, and Luke.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "MRK",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "MRK",
+        "startChapter": 12,
+        "endChapter": 12
+      },
+      {
+        "book": "MRK",
+        "startChapter": 13,
+        "endChapter": 13
+      },
+      {
+        "book": "MRK",
+        "startChapter": 14,
+        "endChapter": 14
+      },
+      {
+        "book": "JHN",
+        "startChapter": 13,
+        "endChapter": 13
+      },
+      {
+        "book": "JHN",
+        "startChapter": 19,
+        "endChapter": 19
+      },
+      {
+        "book": "LUK",
+        "startChapter": 23,
+        "endChapter": 23
+      },
+      {
+        "book": "LUK",
+        "startChapter": 24,
+        "endChapter": 24
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "name": "Advent",
+    "category": "Seasonal",
+    "shortDescription": "Follow the promises and events leading to the birth of Jesus.",
+    "fullDescription": "Trace themes of hope and expectation through the prophets, then read the accounts of Jesus’ birth in Matthew and Luke.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "GEN",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "GEN",
+        "startChapter": 12,
+        "endChapter": 12
+      },
+      {
+        "book": "GEN",
+        "startChapter": 49,
+        "endChapter": 49
+      },
+      {
+        "book": "NUM",
+        "startChapter": 24,
+        "endChapter": 24
+      },
+      {
+        "book": "2SA",
+        "startChapter": 7,
+        "endChapter": 7
+      },
+      {
+        "book": "PSA",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "PSA",
+        "startChapter": 72,
+        "endChapter": 72
+      },
+      {
+        "book": "ISA",
+        "startChapter": 7,
+        "endChapter": 7
+      },
+      {
+        "book": "ISA",
+        "startChapter": 9,
+        "endChapter": 9
+      },
+      {
+        "book": "ISA",
+        "startChapter": 11,
+        "endChapter": 11
+      },
+      {
+        "book": "ISA",
+        "startChapter": 35,
+        "endChapter": 35
+      },
+      {
+        "book": "ISA",
+        "startChapter": 40,
+        "endChapter": 40
+      },
+      {
+        "book": "ISA",
+        "startChapter": 52,
+        "endChapter": 52
+      },
+      {
+        "book": "JER",
+        "startChapter": 23,
+        "endChapter": 23
+      },
+      {
+        "book": "MIC",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "ZEP",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "ZEC",
+        "startChapter": 9,
+        "endChapter": 9
+      },
+      {
+        "book": "MAL",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "JHN",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "LUK",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "MAT",
+        "startChapter": 1,
+        "endChapter": 1
+      },
+      {
+        "book": "LUK",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "MAT",
+        "startChapter": 2,
+        "endChapter": 2
+      },
+      {
+        "book": "GAL",
+        "startChapter": 4,
+        "endChapter": 4
+      },
+      {
+        "book": "PHP",
+        "startChapter": 2,
+        "endChapter": 2
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "name": "A Week of Thanksgiving",
+    "category": "Seasonal",
+    "shortDescription": "Explore gratitude in songs, letters, and a story of healing.",
+    "fullDescription": "Start with the joyful invitation of Psalm 100. Read about a man who returned to thank Jesus and finish with a psalm of praise.",
+    "dailyCommitment": "1 chapter a day",
+    "days": [
+      {
+        "book": "PSA",
+        "startChapter": 100,
+        "endChapter": 100
+      },
+      {
+        "book": "DEU",
+        "startChapter": 8,
+        "endChapter": 8
+      },
+      {
+        "book": "LUK",
+        "startChapter": 17,
+        "endChapter": 17
+      },
+      {
+        "book": "PSA",
+        "startChapter": 103,
+        "endChapter": 103
+      },
+      {
+        "book": "COL",
+        "startChapter": 3,
+        "endChapter": 3
+      },
+      {
+        "book": "1TH",
+        "startChapter": 5,
+        "endChapter": 5
+      },
+      {
+        "book": "PSA",
+        "startChapter": 136,
+        "endChapter": 136
       }
     ]
   }

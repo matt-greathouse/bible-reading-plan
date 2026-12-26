@@ -481,7 +481,7 @@ final class Bible_Reading_PlanTests: XCTestCase {
         XCTAssertGreaterThan(store.pendingCount, 0)
         XCTAssertNil(store.lastSuccessfulSync)
         let id = try PlanCodec.importedID(for: plans[0])
-        await store.select(id, enabled: true)
+        await store.changeMembership(.active, for: id)
         XCTAssertTrue(store.state.selectedPlanIDs.contains(id))
         await store.delete(id)
         XCTAssertFalse(store.state.selectedPlanIDs.contains(id))

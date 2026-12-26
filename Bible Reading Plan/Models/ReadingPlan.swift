@@ -5,6 +5,10 @@ struct ReadingPlan: Codable, Equatable, Sendable {
     let id: Int
     let name: String
     let days: [Day]
+    var category: String?
+    var shortDescription: String?
+    var fullDescription: String?
+    var dailyCommitment: String?
 }
 
 extension ReadingPlan {
@@ -90,7 +94,13 @@ enum PlanCodec {
             }
             return Day(book: book, startChapter: day.startChapter, endChapter: day.endChapter)
         }
-        return ReadingPlan(id: plan.id, name: name, days: days)
+        func trimmed(_ value: String?) -> String? {
+            guard let text = value?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+            return text
+        }
+        return ReadingPlan(id: plan.id, name: name, days: days, category: trimmed(plan.category),
+                           shortDescription: trimmed(plan.shortDescription), fullDescription: trimmed(plan.fullDescription),
+                           dailyCommitment: trimmed(plan.dailyCommitment))
     }
 
     static func importedID(for plan: ReadingPlan) throws -> String {
@@ -103,6 +113,10 @@ enum PlanCodec {
     }
 }
 
+enum PlanMembership: Sendable {
+    case available, active, paused
+}
+
 struct ReadingPlanState: Codable, Equatable, Sendable {
     var selectedPlanIDs: [String] = []
     var progressByPlan: [String: Int] = [:]
@@ -110,6 +124,28 @@ struct ReadingPlanState: Codable, Equatable, Sendable {
     // Unresolvable integer IDs are device-local: never guess which import they meant.
     var unresolvedSelectedIDs: [Int] = []
     var unresolvedProgress: [Int: Int] = [:]
+
+    // Only active plans advance. Retaining a day (including day zero) records a pause
+    // without changing the shared app/widget snapshot or the iCloud state format.
+    func membership(of id: String) -> PlanMembership {
+        if selectedPlanIDs.contains(id) { return .active }
+        return progressByPlan[id] == nil ? .available : .paused
+    }
+
+    mutating func setMembership(_ membership: PlanMembership, for id: String) {
+        switch membership {
+        case .active:
+            if !selectedPlanIDs.contains(id) { selectedPlanIDs.append(id) }
+            if progressByPlan[id] == nil { progressByPlan[id] = 0 }
+        case .paused:
+            guard selectedPlanIDs.contains(id) else { return }
+            if progressByPlan[id] == nil { progressByPlan[id] = 0 }
+            selectedPlanIDs.removeAll { $0 == id }
+        case .available:
+            selectedPlanIDs.removeAll { $0 == id }
+            progressByPlan.removeValue(forKey: id)
+        }
+    }
 }
 
 struct StateEnvelope: Codable, Equatable, Sendable {

@@ -62,7 +62,13 @@ final class ReadingPlanStore: ObservableObject {
                 try? FileManager.default.removeItem(at: root)
                 prefs.removePersistentDomain(forName: "BibleReadingPlan.UITests." + name)
             }
-            let repository = ReadingPlanRepository(directory: root, bundled: ReadingPlan.previewPlans)
+            var bundled = ReadingPlan.previewPlans
+            if ProcessInfo.processInfo.arguments.contains("--full-catalog"),
+               let url = Bundle.main.url(forResource: "ReadingPlans", withExtension: "json"),
+               let library = try? PlanCodec.decode(Data(contentsOf: url)) {
+                bundled = library
+            }
+            let repository = ReadingPlanRepository(directory: root, bundled: bundled)
             return ReadingPlanStore(repository: repository, cloud: OfflineReadingPlanCloud(), preferences: prefs, uiTesting: true)
         }
         #endif
@@ -123,15 +129,25 @@ final class ReadingPlanStore: ObservableObject {
     }
 
     func reconcileReminders() async {
-        let deleted = Set(lastSnapshot?.imports.values.filter(\.deleted).map(\.id) ?? [])
+        var deleted = Set(lastSnapshot?.imports.values.filter(\.deleted).map(\.id) ?? [])
+        // Removing a plan clears its local schedule, even if the removal synced from another device.
+        deleted.formUnion(reminders.configurations.keys.filter { id in
+            state.membership(of: id) == .available && plans.contains { $0.id == id }
+        })
         await reminders.reconcile(plans: plans, selected: state.selectedPlanIDs, deleted: deleted,
                                   app: BibleApp.migrate(in: preferences))
     }
 
-    func select(_ id: String, enabled: Bool) async {
-        if isPreview { Self.editSelection(&state, id: id, enabled: enabled); await reconcileReminders(); return }
+    func changeMembership(_ membership: PlanMembership, for id: String) async {
+        guard plans.contains(where: { $0.id == id }) else { return }
+        pendingPickerDays.removeValue(forKey: id)
+        if isPreview {
+            state.setMembership(membership, for: id)
+            await reconcileReminders()
+            return
+        }
         await mutate { repository in
-            try repository.updateState { Self.editSelection(&$0, id: id, enabled: enabled) }
+            try repository.updateState { $0.setMembership(membership, for: id) }
         }
     }
 
@@ -159,7 +175,12 @@ final class ReadingPlanStore: ObservableObject {
 
     func setDay(_ index: Int, for id: String) async {
         if isPreview { state.progressByPlan[id] = index; return }
-        await mutate { repository in try repository.updateState { $0.progressByPlan[id] = index } }
+        await mutate { repository in
+            try repository.updateState {
+                guard $0.membership(of: id) != .available else { return }
+                $0.progressByPlan[id] = index
+            }
+        }
     }
 
     func importPlan(from url: URL) async {
@@ -179,16 +200,6 @@ final class ReadingPlanStore: ObservableObject {
 
     func delete(_ id: String) async {
         await mutate { try $0.delete(id: id) }
-    }
-
-    private nonisolated static func editSelection(_ state: inout ReadingPlanState, id: String, enabled: Bool) {
-        if enabled {
-            if !state.selectedPlanIDs.contains(id) { state.selectedPlanIDs.append(id) }
-            if state.progressByPlan[id] == nil { state.progressByPlan[id] = 0 }
-        } else {
-            state.selectedPlanIDs.removeAll { $0 == id }
-            state.progressByPlan.removeValue(forKey: id)
-        }
     }
 
     private func mutate(_ operation: @escaping @Sendable (ReadingPlanRepository) throws -> ReadingPlanSnapshot,
@@ -232,7 +243,8 @@ final class ReadingPlanStore: ObservableObject {
             visibleState.progressByPlan[id] = pending.index
         }
         let changed = lastSnapshot?.envelope.state != snapshot.envelope.state || plans != newPlans
-        let remindersChanged = state.selectedPlanIDs != visibleState.selectedPlanIDs || plans != newPlans ||
+        let removedProgress = state.progressByPlan.keys.contains { visibleState.progressByPlan[$0] == nil }
+        let remindersChanged = removedProgress || state.selectedPlanIDs != visibleState.selectedPlanIDs || plans != newPlans ||
             lastSnapshot?.imports.values.filter(\.deleted).map(\.id).sorted() != snapshot.imports.values.filter(\.deleted).map(\.id).sorted()
         if state != visibleState { state = visibleState }
         if plans != newPlans { plans = newPlans }

@@ -308,7 +308,8 @@ final class ReadingPlanRepository: @unchecked Sendable {
     private func resolveLegacy(_ snapshot: inout ReadingPlanSnapshot) {
         func resolve(_ id: Int) -> String? {
             var candidates = Set(snapshot.legacyAliases[id] ?? [])
-            if bundled.contains(where: { $0.id == id }) { candidates.insert("bundled:\(id)") }
+            // Only the original two plans existed before IDs were namespaced.
+            if (id == 1 || id == 2), bundled.contains(where: { $0.id == id }) { candidates.insert("bundled:\(id)") }
             return candidates.count == 1 ? candidates.first : nil
         }
         var unresolved: [Int] = []

@@ -1,138 +1,270 @@
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
+
+private struct PlanNotice: Identifiable {
+    let id = UUID()
+    let text: String
+    let action: String?
+    let perform: () -> Void
+}
 
 struct ReadingPlanSelectionView: View {
     @ObservedObject var store: ReadingPlanStore
     @ObservedObject private var reminders: ReadingReminderManager
-    @State private var editingReminder: CatalogPlan?
+    @State private var discover: Bool
+    @State private var filter = PlanFilter()
     @State private var showingImporter = false
-    @State private var pendingDeletePlan: CatalogPlan?
-    @AppStorage private var preferredBibleApp: String
+    @State private var sheet: CatalogPlan?
+    @State private var notice: PlanNotice?
+    @State private var focusPlan: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(store: ReadingPlanStore) {
+    init(store: ReadingPlanStore, discover: Bool = false) {
         self.store = store
-        self.reminders = store.reminders
-        _preferredBibleApp = AppStorage(wrappedValue: BibleApp.migrate(in: store.preferences).rawValue, BibleApp.preferenceKey, store: store.preferences)
+        reminders = store.reminders
+        _discover = State(initialValue: discover)
+    }
+
+    private var needsAttention: Bool {
+        !store.loadErrors.isEmpty || !store.state.unresolvedSelectedIDs.isEmpty ||
+        !store.state.unresolvedProgress.isEmpty ||
+        store.state.selectedPlanIDs.contains { store.reading(for: $0) == nil }
     }
 
     var body: some View {
-        List {
-            ForEach(store.plans) { item in
-                let isSelected = store.state.selectedPlanIDs.contains(item.id)
-                VStack(alignment: .leading) {
-                    Toggle(isOn: Binding(
-                        get: { store.state.selectedPlanIDs.contains(item.id) },
-                        set: { enabled in Task { await store.select(item.id, enabled: enabled) } }
-                    )) { Text(item.plan.name) }
-                    .accessibilityIdentifier("select-" + item.id)
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        if item.isImported {
-                            Button(role: .destructive) { pendingDeletePlan = item } label: {
-                                Label("Delete", systemImage: "trash")
-                            }
-                        }
-                    }
-
-                    if isSelected {
-                        Picker("Select Day", selection: Binding(
-                            get: { store.reading(for: item.id)?.dayIndex ?? 0 },
-                            set: { index in store.chooseDay(index, for: item.id) }
-                        )) {
-                            ForEach(item.plan.days.indices, id: \.self) { index in
-                                Text("Day \(index + 1): \(item.plan.days[index].toString())").tag(index)
-                            }
-                        }
-                        .pickerStyle(.wheel)
-                        .accessibilityIdentifier("day-" + item.id)
-                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
-                        Button { editingReminder = item } label: {
-                            HStack {
-                                Label("Reminder", systemImage: "bell")
-                                Spacer()
-                                Text(reminders.summary(for: item.id)).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
-                                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
-                            }
-                            .padding(.vertical, 8)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("reminder-" + item.id)
-                        if reminders.blocked && reminders.configuration(for: item.id).enabled,
-                           let url = URL(string: UIApplication.openSettingsURLString) {
-                            Link("Open Notification Settings", destination: url).font(.footnote)
-                        }
-                    }
-                }
-                .listRowBackground(ReadingPlanTheme.card)
-                .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: isSelected)
+        VStack(spacing: 6) {
+            Picker("Plan library", selection: $discover) {
+                Text("My Plans").tag(false)
+                Text("Discover Plans").tag(true)
             }
-            Section("Bible App") {
-                Picker("Preferred Bible App", selection: $preferredBibleApp) {
-                    ForEach(BibleApp.allCases) { app in Text(app.title).tag(app.rawValue) }
-                }
-                .pickerStyle(.menu)
-                .accessibilityIdentifier("preferred-bible-app")
-            }
-            Section("iCloud Sync") {
-                LabeledContent("Status", value: store.syncStatus)
-                LabeledContent("Changes Pending", value: String(store.pendingCount))
-                LabeledContent("Last Update", value: store.lastSuccessfulSync.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? "Never")
-                if let failure = store.syncFailure {
-                    Text(failure).font(.footnote).foregroundStyle(.secondary)
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.top, 6)
+            if needsAttention {
+                NavigationLink {
+                    PlanSettingsView(store: store)
+                } label: {
+                    Label("Some plans need attention. Check Settings.", systemImage: "exclamationmark.triangle")
+                        .font(.footnote).frame(minHeight: 44)
                 }
             }
-            if !store.loadErrors.isEmpty {
-                Section("Plan Loading Errors") {
-                    ForEach(store.loadErrors, id: \.self) { Text($0).font(.footnote) }
-                }
-            }
-            if !store.state.unresolvedSelectedIDs.isEmpty || !store.state.unresolvedProgress.isEmpty {
-                Section("Preserved Progress") {
-                    Text("Some older plan IDs could not be matched uniquely. Original files and progress are backed up; they have not been assigned to another plan.")
-                        .font(.footnote)
-                }
-            }
-            if store.uiTesting {
-                Button("Import Test Fixture") { Task { await store.importTestFixture() } }
-                    .accessibilityIdentifier("import-test-fixture")
-                Button("Open Test Reading Route") {
-                    if let id = store.state.selectedPlanIDs.last, let url = ReadingRoute.url(planID: id) {
-                        ReadingRouteHandler.shared.open(url: url)
-                    }
-                }
-                .accessibilityIdentifier("open-test-reading-route")
+            // Keep both scroll views mounted so switching tabs preserves the reader's place.
+            ZStack {
+                myPlans
+                    .opacity(discover ? 0 : 1)
+                    .allowsHitTesting(!discover)
+                    .accessibilityHidden(discover)
+                PlanDiscoveryView(plans: store.plans, state: store.state, filter: $filter,
+                                  visible: discover, preview: { sheet = $0 })
+                    .opacity(discover ? 1 : 0)
+                    .allowsHitTesting(discover)
+                    .accessibilityHidden(!discover)
             }
         }
-        .scrollContentBackground(.hidden)
         .background(ReadingPlanTheme.background)
-        .listStyle(.insetGrouped)
         .navigationTitle("Manage Plans")
         .tint(ReadingPlanTheme.accent)
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button { showingImporter = true } label: { Image(systemName: "square.and.arrow.down") }
-                    .accessibilityLabel("Import Reading Plan")
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button { showingImporter = true } label: {
+                    Label("Import Reading Plan", systemImage: "square.and.arrow.down")
+                }
+                NavigationLink {
+                    PlanSettingsView(store: store)
+                } label: {
+                    Label("Settings", systemImage: "gearshape")
+                }
+                .accessibilityIdentifier("plan-settings")
             }
         }
-        .onChange(of: preferredBibleApp) { _, _ in Task { await store.reconcileReminders() } }
-        .sheet(item: $editingReminder) { PlanReminderEditor(store: store, plan: $0) }
+        .sheet(item: $sheet) { item in
+            PlanDetailSheet(store: store, item: item, previewing: discover) { membership in
+                sheet = nil
+                changed(item, to: membership)
+            }
+        }
         .fileImporter(isPresented: $showingImporter, allowedContentTypes: [.json]) { result in
             switch result {
-            case .success(let url): Task { await store.importPlan(from: url) }
+            case .success(let url):
+                Task {
+                    await store.importPlan(from: url)
+                    if store.errorMessage == nil { showImports() }
+                }
             case .failure(let error): store.errorMessage = error.localizedDescription
             }
         }
-        .alert("Delete Imported Plan?", isPresented: Binding(get: { pendingDeletePlan != nil }, set: { if !$0 { pendingDeletePlan = nil } })) {
-            Button("Cancel", role: .cancel) { pendingDeletePlan = nil }
-            Button("Delete", role: .destructive) {
-                if let item = pendingDeletePlan { Task { await store.delete(item.id) } }
-                pendingDeletePlan = nil
-            }
-        } message: {
-            Text("This removes this plan and its progress from all your devices when iCloud sync completes. Other plans from the same import will remain.")
+        .safeAreaInset(edge: .bottom) { feedback }
+        .task(id: notice?.id) {
+            guard let notice else { return }
+            try? await Task.sleep(for: .seconds(6))
+            if !Task.isCancelled, self.notice?.id == notice.id { self.notice = nil }
         }
+    }
+
+    private var myPlans: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    let active = store.state.selectedPlanIDs.compactMap { id in store.plans.first { $0.id == id } }
+                    let paused = store.plans.filter { store.state.membership(of: $0.id) == .paused }
+                    if active.isEmpty {
+                        ContentUnavailableView {
+                            Label("No active plans", systemImage: "book")
+                        } description: {
+                            Text("Choose a plan to see its readings on Today.")
+                        } actions: {
+                            Button("Discover Plans") { discover = true }
+                                .buttonStyle(.borderedProminent).controlSize(.large)
+                        }
+                    } else {
+                        heading("Active", count: active.count)
+                        ForEach(active) { item in
+                            planCard(item, paused: false).id(item.id)
+                        }
+                    }
+                    if !paused.isEmpty {
+                        heading("Paused", count: paused.count)
+                        ForEach(paused) { item in planCard(item, paused: true).id(item.id) }
+                    }
+                    if !active.isEmpty {
+                        Button { discover = true } label: {
+                            Label("Find another plan", systemImage: "plus")
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                    }
+                    if store.uiTesting {
+                        Button("Import Test Fixture") {
+                            Task {
+                                await store.importTestFixture()
+                                showImports()
+                            }
+                        }
+                        .accessibilityIdentifier("import-test-fixture")
+                        Button("Open Test Reading Route") {
+                            if let id = store.state.selectedPlanIDs.last, let url = ReadingRoute.url(planID: id) {
+                                ReadingRouteHandler.shared.open(url: url)
+                            }
+                        }
+                        .accessibilityIdentifier("open-test-reading-route")
+                    }
+                }
+                .padding()
+            }
+            .onChange(of: focusPlan) { _, id in
+                guard let id else { return }
+                withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) }
+                focusPlan = nil
+            }
+        }
+    }
+
+    private func heading(_ title: String, count: Int) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).font(.title3.bold())
+            Text("(\(count))").foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder private func planCard(_ item: CatalogPlan, paused: Bool) -> some View {
+        if let reading = store.reading(for: item.id) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(item.plan.name).font(.headline)
+                Text("Day \(reading.dayIndex + 1) of \(item.plan.days.count) · \(reading.day.toString())")
+                    .font(.subheadline).foregroundStyle(ReadingPlanTheme.secondaryText)
+                if !paused {
+                    ProgressView(value: reading.progress)
+                        .accessibilityLabel("Reading position")
+                }
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                layout {
+                    if paused {
+                        Button { resume(item) } label: {
+                            Text("Resume").frame(minHeight: 44)
+                        }
+                            .accessibilityLabel("Resume \(item.plan.name)")
+                            .accessibilityIdentifier("resume-" + item.id)
+                    } else {
+                        Label(reminders.summary(for: item.id), systemImage: "bell")
+                            .font(.footnote).foregroundStyle(ReadingPlanTheme.secondaryText)
+                            .accessibilityLabel("Reminder: \(reminders.summary(for: item.id))")
+                    }
+                    if !typeSize.isAccessibilitySize { Spacer() }
+                    Button { sheet = item } label: {
+                        HStack {
+                            Text("Manage")
+                            Image(systemName: "chevron.right").font(.caption)
+                        }.frame(minHeight: 44)
+                    }
+                    .accessibilityLabel("Manage \(item.plan.name)")
+                    .accessibilityIdentifier("manage-" + item.id)
+                }
+                .font(.subheadline.weight(.semibold))
+            }
+            .planCardStyle()
+        }
+    }
+
+    private func showImports() {
+        filter = PlanFilter(topic: .imported)
+        discover = true
+    }
+
+    private func resume(_ item: CatalogPlan) {
+        Task {
+            await store.changeMembership(.active, for: item.id)
+            if store.state.membership(of: item.id) == .active { changed(item, to: .active) }
+        }
+    }
+
+    private func changed(_ item: CatalogPlan, to membership: PlanMembership) {
+        switch membership {
+        case .active:
+            notice = PlanNotice(text: discover ? "Added to My Plans" : "Plan resumed", action: "View") {
+                discover = false
+                focusPlan = item.id
+            }
+        case .paused:
+            notice = PlanNotice(text: "Paused · Progress saved", action: "Undo") {
+                if store.state.membership(of: item.id) == .paused { resume(item) }
+            }
+        case .available:
+            notice = PlanNotice(text: "Removed from My Plans", action: nil, perform: {})
+        }
+        if let notice { UIAccessibility.post(notification: .announcement, argument: notice.text) }
+    }
+
+    @ViewBuilder private var feedback: some View {
+        if let notice {
+            HStack {
+                Text(notice.text)
+                Spacer()
+                if let action = notice.action {
+                    Button {
+                        self.notice = nil
+                        notice.perform()
+                    } label: {
+                        Text(action).fontWeight(.semibold).frame(minWidth: 44, minHeight: 44)
+                    }
+                }
+            }
+            .padding(.horizontal)
+            .frame(minHeight: 52)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .padding(.horizontal)
+        }
+    }
+}
+
+extension View {
+    func planCardStyle() -> some View {
+        self.padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 5)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(ReadingPlanTheme.card, in: RoundedRectangle(cornerRadius: ReadingPlanTheme.cardCornerRadius))
+            .overlay(RoundedRectangle(cornerRadius: ReadingPlanTheme.cardCornerRadius).stroke(ReadingPlanTheme.cardBorder))
     }
 }
 
