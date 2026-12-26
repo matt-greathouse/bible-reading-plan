@@ -24,7 +24,6 @@ final class ReadingPlanStore: ObservableObject {
     private var observers: Set<AnyCancellable> = []
     private var lastSnapshot: ReadingPlanSnapshot?
     private var isPreview = false
-    private var pendingPickerDays: [String: (index: Int, token: UUID)] = [:]
     let uiTesting: Bool
 
     init(repository: ReadingPlanRepository?, cloud: any ReadingPlanCloudTransport,
@@ -105,7 +104,11 @@ final class ReadingPlanStore: ObservableObject {
             store.isWorking = true
             defer { store.isWorking = false }
             do {
-                store.publish(try await Task.detached { try repository.load() }.value, reconcileReminders: false)
+                // Show today's reading immediately without superseding a pending cloud edit.
+                var local = try await Task.detached { try repository.load() }.value
+                DailyProgress.advance(&local.envelope.state, catalog: local.catalog(bundled: repository.bundled),
+                                      now: now, calendar: calendar)
+                store.publish(local, reconcileReminders: false)
                 await store.reconcileReminders()
                 store.syncStatus = "Syncing…"
                 var syncError: Error?
@@ -139,44 +142,20 @@ final class ReadingPlanStore: ObservableObject {
     }
 
     func changeMembership(_ membership: PlanMembership, for id: String) async {
-        guard plans.contains(where: { $0.id == id }) else { return }
-        pendingPickerDays.removeValue(forKey: id)
         if isPreview {
             state.setMembership(membership, for: id)
             await reconcileReminders()
             return
         }
         await mutate { repository in
-            try repository.updateState { $0.setMembership(membership, for: id) }
-        }
-    }
-
-    /// Picker bindings need a synchronous value while persistence/network work is queued.
-    /// Preserve the most recent gesture across publications from earlier queued edits.
-    func chooseDay(_ index: Int, for id: String) {
-        guard let plan = plans.first(where: { $0.id == id })?.plan else { return }
-        let day = min(max(0, index), max(0, plan.days.count - 1))
-        guard state.progressByPlan[id] != day else { return }
-        let token = UUID()
-        pendingPickerDays[id] = (day, token)
-        state.progressByPlan[id] = day
-        Task {
-            if !isPreview {
-                await mutate({ repository in
-                    try repository.updateState { $0.progressByPlan[id] = day }
-                }, onlyIf: { $0.pendingPickerDays[id]?.token == token })
-            }
-            if pendingPickerDays[id]?.token == token {
-                pendingPickerDays.removeValue(forKey: id)
-                if let snapshot = lastSnapshot { publish(snapshot) }
-            }
+            try repository.editToday { $0.setMembership(membership, for: id) }
         }
     }
 
     func setDay(_ index: Int, for id: String) async {
         if isPreview { state.progressByPlan[id] = index; return }
         await mutate { repository in
-            try repository.updateState {
+            try repository.editToday {
                 guard $0.membership(of: id) != .available else { return }
                 $0.progressByPlan[id] = index
             }
@@ -202,10 +181,9 @@ final class ReadingPlanStore: ObservableObject {
         await mutate { try $0.delete(id: id) }
     }
 
-    private func mutate(_ operation: @escaping @Sendable (ReadingPlanRepository) throws -> ReadingPlanSnapshot,
-                        onlyIf shouldRun: @escaping @MainActor (ReadingPlanStore) -> Bool = { _ in true }) async {
+    private func mutate(_ operation: @escaping @Sendable (ReadingPlanRepository) throws -> ReadingPlanSnapshot) async {
         await enqueue { store in
-            guard shouldRun(store), let repository = store.repository else { return }
+            guard let repository = store.repository else { return }
             store.isWorking = true
             defer { store.isWorking = false }
             do {
@@ -238,10 +216,7 @@ final class ReadingPlanStore: ObservableObject {
 
     private func publish(_ snapshot: ReadingPlanSnapshot, reconcileReminders: Bool = true) {
         let newPlans = snapshot.catalog(bundled: repository?.bundled ?? [])
-        var visibleState = snapshot.envelope.state
-        for (id, pending) in pendingPickerDays where visibleState.selectedPlanIDs.contains(id) && newPlans.contains(where: { $0.id == id }) {
-            visibleState.progressByPlan[id] = pending.index
-        }
+        let visibleState = snapshot.envelope.state
         let changed = lastSnapshot?.envelope.state != snapshot.envelope.state || plans != newPlans
         let removedProgress = state.progressByPlan.keys.contains { visibleState.progressByPlan[$0] == nil }
         let remindersChanged = removedProgress || state.selectedPlanIDs != visibleState.selectedPlanIDs || plans != newPlans ||

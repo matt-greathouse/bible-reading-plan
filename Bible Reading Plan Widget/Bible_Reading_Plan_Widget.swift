@@ -56,30 +56,37 @@ struct Provider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> Void) {
         if context.isPreview { completion(.preview); return }
-        Task.detached { completion(Self.entry(advancing: false)) }
+        Task.detached { completion(Self.entries(timeline: false)[0]) }
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SimpleEntry>) -> Void) {
         Task.detached {
-            let entry = Self.entry(advancing: true)
-            let next = Calendar.current.dateInterval(of: .day, for: entry.date)?.end ?? entry.date.addingTimeInterval(86400)
-            completion(Timeline(entries: [entry], policy: .after(next)))
+            let entries = Self.entries(timeline: true)
+            // Request a fresh timeline tomorrow, with a week of fallback readings if iOS delays it.
+            let next = Calendar.current.dateInterval(of: .day, for: entries[0].date)?.end ?? entries[0].date.addingTimeInterval(86400)
+            completion(Timeline(entries: entries, policy: .after(next)))
         }
     }
 
-    private static func entry(advancing: Bool) -> SimpleEntry {
+    private static func entries(timeline: Bool) -> [SimpleEntry] {
         let now = Date()
+        let calendar = Calendar.current
         do {
             let repository = try ReadingPlanRepository.live(isWidget: true)
-            let snapshot = try advancing ? repository.advance(now: now) : repository.load()
+            let snapshot = try timeline ? repository.advance(now: now, calendar: calendar) : repository.load()
             let state = snapshot.envelope.state
-            let reading = state.selectedPlanIDs.first.flatMap {
-                ReadingSnapshot.resolve(id: $0, state: state, catalog: snapshot.catalog(bundled: repository.bundled))
+            if let id = state.selectedPlanIDs.first {
+                let readings = ReadingSnapshot.schedule(id: id, state: state, catalog: snapshot.catalog(bundled: repository.bundled),
+                                                        startingAt: now, calendar: calendar, daysAhead: timeline ? 7 : 0)
+                if !readings.isEmpty {
+                    return readings.map { SimpleEntry(date: $0.date, reading: $0.reading, planID: id) }
+                }
             }
             let missing = !state.selectedPlanIDs.isEmpty || !state.unresolvedSelectedIDs.isEmpty
-            return SimpleEntry(date: now, reading: reading, planID: state.selectedPlanIDs.first, message: reading == nil && missing ? "Open the app to download or restore this plan." : nil)
+            return [SimpleEntry(date: now, reading: nil, planID: state.selectedPlanIDs.first,
+                                message: missing ? "Open the app to download or restore this plan." : nil)]
         } catch {
-            return SimpleEntry(date: now, reading: nil, message: "Open the app to check reading-plan storage.")
+            return [SimpleEntry(date: now, reading: nil, message: "Open the app to check reading-plan storage.")]
         }
     }
 }

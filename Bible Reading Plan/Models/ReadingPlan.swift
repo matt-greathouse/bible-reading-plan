@@ -193,15 +193,44 @@ enum DailyProgress {
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
+    // The identifiers already represent local dates. Compare them in a fixed zone
+    // so neither the time of day nor a daylight saving transition affects the count.
+    private static func civilDate(_ identifier: String, calendar: Calendar) -> Date? {
+        let parts = identifier.split(separator: "-")
+        guard parts.count == 3, let year = Int(parts[0]), (1...9999).contains(year),
+              let month = Int(parts[1]), (1...12).contains(month),
+              let day = Int(parts[2]), (1...31).contains(day),
+              let date = calendar.date(from: DateComponents(year: year, month: month, day: day)),
+              dayIdentifier(date, calendar: calendar) == identifier else { return nil }
+        return date
+    }
+
     static func advance(_ state: inout ReadingPlanState, catalog: [CatalogPlan], now: Date, calendar: Calendar) {
         let today = dayIdentifier(now, calendar: calendar)
         guard state.lastAdvancedReadingDay != today else { return }
-        // A new install starts at day one. A migrated checkpoint is seeded by the repository.
-        if state.lastAdvancedReadingDay != nil {
-            for item in catalog where state.selectedPlanIDs.contains(item.id) {
-                let current = min(max(0, state.progressByPlan[item.id] ?? 0), item.plan.days.count - 1)
-                state.progressByPlan[item.id] = min(current + 1, item.plan.days.count - 1)
-            }
+        var civil = Calendar(identifier: .gregorian)
+        civil.timeZone = TimeZone(secondsFromGMT: 0)!
+        guard let previous = state.lastAdvancedReadingDay,
+              let start = civilDate(previous, calendar: civil),
+              let end = civilDate(today, calendar: civil) else {
+            // Seed new installs or repair an unreadable checkpoint without guessing a gap.
+            state.lastAdvancedReadingDay = today
+            return
+        }
+        // A delayed app or widget request must never move the checkpoint backward.
+        guard let elapsed = civil.dateComponents([.day], from: start, to: end).day, elapsed > 0 else { return }
+
+        func advanced(_ index: Int?, limit: Int = .max) -> Int {
+            let current = min(max(0, index ?? 0), limit)
+            return current + min(elapsed, limit - current)
+        }
+        for id in Set(state.selectedPlanIDs) {
+            // Keep counting while an import downloads. The repository clamps it on arrival.
+            let count = catalog.first { $0.id == id }?.plan.days.count
+            state.progressByPlan[id] = advanced(state.progressByPlan[id], limit: count.map { max(0, $0 - 1) } ?? .max)
+        }
+        for id in Set(state.unresolvedSelectedIDs) {
+            state.unresolvedProgress[id] = advanced(state.unresolvedProgress[id])
         }
         state.lastAdvancedReadingDay = today
     }
@@ -217,6 +246,23 @@ struct ReadingSnapshot: Equatable, Sendable {
         guard let plan = catalog.first(where: { $0.id == id })?.plan, !plan.days.isEmpty else { return nil }
         let index = min(max(0, state.progressByPlan[id] ?? 0), plan.days.count - 1)
         return ReadingSnapshot(plan: plan, dayIndex: index)
+    }
+
+    /// Calculate upcoming readings without committing future progress to shared storage.
+    static func schedule(id: String, state: ReadingPlanState, catalog: [CatalogPlan],
+                         startingAt now: Date, calendar: Calendar, daysAhead: Int) -> [(date: Date, reading: ReadingSnapshot)] {
+        var projected = state
+        var date = now
+        var readings: [(date: Date, reading: ReadingSnapshot)] = []
+        for _ in 0...max(0, daysAhead) {
+            DailyProgress.advance(&projected, catalog: catalog, now: date, calendar: calendar)
+            guard let reading = resolve(id: id, state: projected, catalog: catalog) else { break }
+            readings.append((date, reading))
+            guard reading.dayIndex < reading.plan.days.count - 1,
+                  let next = calendar.dateInterval(of: .day, for: date)?.end else { break }
+            date = next
+        }
+        return readings
     }
 }
 

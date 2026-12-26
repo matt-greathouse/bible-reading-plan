@@ -23,7 +23,7 @@ final class ReadingPlanRepository: @unchecked Sendable {
     private let calendar: Calendar
 
     init(directory: URL?, bundled: [ReadingPlan], legacyDefaults: UserDefaults? = nil,
-         legacyDirectories: [URL] = [], calendar: Calendar = .current,
+         legacyDirectories: [URL] = [], calendar: Calendar = .autoupdatingCurrent,
          clock: @escaping @Sendable () -> Date = { Date() }) {
         self.directory = directory
         self.bundled = bundled
@@ -49,24 +49,26 @@ final class ReadingPlanRepository: @unchecked Sendable {
 
     func load() throws -> ReadingPlanSnapshot { try transaction { _ in } }
 
-    @discardableResult
-    func updateState(_ edit: (inout ReadingPlanState) -> Void) throws -> ReadingPlanSnapshot {
-        try transaction { snapshot in
-            let previous = snapshot.envelope.state
-            edit(&snapshot.envelope.state)
-            normalize(&snapshot)
-            if previous != snapshot.envelope.state { markStateChanged(&snapshot) }
-        }
+    // Apply elapsed days to the old selection and the user's edit in a single lock.
+    func editToday(_ edit: (inout ReadingPlanState) -> Void) throws -> ReadingPlanSnapshot {
+        try updateState(advancingTo: clock(), calendar: calendar, edit)
     }
 
     func advance(now: Date, calendar: Calendar = .current) throws -> ReadingPlanSnapshot {
-        try advanceLocked(now: now, calendar: calendar)
+        try updateState(advancingTo: now, calendar: calendar) { _ in }
     }
 
-    fileprivate func advanceLocked(now: Date, calendar: Calendar) throws -> ReadingPlanSnapshot {
+    @discardableResult
+    func updateState(advancingTo now: Date? = nil, calendar: Calendar = .current,
+                     _ edit: (inout ReadingPlanState) -> Void) throws -> ReadingPlanSnapshot {
         try transaction { snapshot in
             let previous = snapshot.envelope.state
-            DailyProgress.advance(&snapshot.envelope.state, catalog: snapshot.catalog(bundled: bundled), now: now, calendar: calendar)
+            if let now {
+                DailyProgress.advance(&snapshot.envelope.state, catalog: snapshot.catalog(bundled: bundled),
+                                      now: now, calendar: calendar)
+            }
+            edit(&snapshot.envelope.state)
+            normalize(&snapshot)
             if previous != snapshot.envelope.state { markStateChanged(&snapshot) }
         }
     }
@@ -82,6 +84,9 @@ final class ReadingPlanRepository: @unchecked Sendable {
                 let date = nextDate(after: snapshot.imports[id]?.modifiedAt)
                 snapshot.imports[id] = ImportedPlanRecord(id: id, plan: plan, deleted: false, modifiedAt: date, pending: true)
             }
+            let before = snapshot.envelope.state
+            normalize(&snapshot)
+            if before != snapshot.envelope.state { markStateChanged(&snapshot) }
         }
     }
 
@@ -105,14 +110,25 @@ final class ReadingPlanRepository: @unchecked Sendable {
                 return
             }
             guard remote.modifiedAt > snapshot.envelope.modifiedAt else { return }
-            // Unknown legacy entries are local and must not acquire another device's integer mapping.
-            remote.state.unresolvedSelectedIDs = snapshot.envelope.state.unresolvedSelectedIDs
-            remote.state.unresolvedProgress = snapshot.envelope.state.unresolvedProgress
+            // Both refresh and the final pre-upload fetch can deliver an older reading day.
+            let now = clock()
+            let catalog = snapshot.catalog(bundled: bundled)
+            let previousDay = remote.state.lastAdvancedReadingDay
+            DailyProgress.advance(&remote.state, catalog: catalog, now: now, calendar: calendar)
+
+            // Unresolved legacy IDs are device-local. Count their days from the local checkpoint.
+            var local = snapshot.envelope.state
+            if !local.unresolvedSelectedIDs.isEmpty {
+                DailyProgress.advance(&local, catalog: catalog, now: now, calendar: calendar)
+            }
+            remote.state.unresolvedSelectedIDs = local.unresolvedSelectedIDs
+            remote.state.unresolvedProgress = local.unresolvedProgress
             snapshot.envelope = remote
             snapshot.statePending = false
-            let before = snapshot.envelope.state
             normalize(&snapshot)
-            if before != snapshot.envelope.state { markStateChanged(&snapshot) }
+            if previousDay != remote.state.lastAdvancedReadingDay || remote.state != snapshot.envelope.state {
+                markStateChanged(&snapshot)
+            }
         }
     }
 

@@ -127,12 +127,89 @@ final class Bible_Reading_PlanTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: url), bytes)
     }
 
-    func testMissedDaysAdvanceOnlyOnceAndFinalDayCaps() throws {
+    func testDifferentRefreshSchedulesReachSameDayAndStopAtEnd() throws {
+        let longPlan = ReadingPlan(id: 1, name: "Two weeks", days: Array(repeating: plans[0].days[0], count: 14))
+        func phone(_ name: String) -> ReadingPlanRepository {
+            ReadingPlanRepository(directory: root.appendingPathComponent(name), bundled: [longPlan])
+        }
+        let daily = phone("daily")
+        let widget = phone("daily")
+        let occasional = phone("occasional")
+        let start = calendar.date(byAdding: .day, value: -7, to: today)!
+        try seed(daily, day: 3, previousDate: start)
+        try seed(occasional, day: 3, previousDate: start)
+        for offset in 1...7 {
+            let date = calendar.date(byAdding: .day, value: offset, to: start)!
+            _ = try widget.advance(now: date, calendar: calendar)
+            _ = try daily.advance(now: date, calendar: calendar)
+        }
+        let caughtUp = try occasional.advance(now: today, calendar: calendar)
+        XCTAssertEqual(caughtUp.envelope.state.progressByPlan["bundled:1"], 10)
+        XCTAssertEqual(caughtUp.envelope.state, try daily.load().envelope.state)
+        let later = calendar.date(byAdding: .day, value: 10, to: today)!
+        XCTAssertEqual(try occasional.advance(now: later, calendar: calendar).envelope.state.progressByPlan["bundled:1"], 13)
+    }
+
+    func testDelayedPreMidnightRequestCannotRewindCheckpoint() throws {
         let repo = repository()
-        try seed(repo, previousDate: today.addingTimeInterval(-86400 * 5))
-        XCTAssertEqual(try repo.advance(now: today, calendar: calendar).envelope.state.progressByPlan["bundled:1"], 1)
-        _ = try repo.updateState { $0.progressByPlan["bundled:1"] = 2 }
-        XCTAssertEqual(try repo.advance(now: today.addingTimeInterval(86400), calendar: calendar).envelope.state.progressByPlan["bundled:1"], 2)
+        let midnight = calendar.startOfDay(for: today)
+        let yesterday = midnight.addingTimeInterval(-1)
+        try seed(repo, previousDate: yesterday)
+        let result = try repo.advance(now: midnight, calendar: calendar)
+        XCTAssertEqual(result.envelope.state.progressByPlan["bundled:1"], 1)
+        XCTAssertEqual(try repo.advance(now: yesterday, calendar: calendar), result)
+        XCTAssertEqual(try repo.advance(now: today, calendar: calendar), result)
+    }
+
+    func testWidgetScheduleUsesLocalMidnightsWithoutSavingFutureDays() throws {
+        let repo = repository()
+        let id = "bundled:1"
+        for (month, day, hours) in [(3, 7, 23), (10, 31, 25)] {
+            let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 19)))
+            try seed(repo, previousDate: now)
+            let snapshot = try repo.load()
+            let schedule = ReadingSnapshot.schedule(id: id, state: snapshot.envelope.state, catalog: snapshot.catalog(bundled: plans),
+                                                     startingAt: now, calendar: calendar, daysAhead: 7)
+            XCTAssertEqual(schedule.map { $0.reading.dayIndex }, [0, 1, 2])
+            let dates = schedule.map { $0.date }
+            let midnight = try XCTUnwrap(calendar.dateInterval(of: .day, for: now)?.end)
+            XCTAssertEqual(dates, [now, midnight, midnight.addingTimeInterval(Double(hours * 3600))])
+            XCTAssertEqual(try repo.load(), snapshot)
+        }
+    }
+
+    func testElapsedLocalDaysAcrossCalendarBoundaries() throws {
+        let catalog = ReadingPlanSnapshot().catalog(bundled: plans)
+        for (previous, year, month, day, expected) in [
+            ("2024-02-28", 2024, 3, 1, 2), ("2025-12-31", 2026, 1, 1, 1),
+            ("2026-03-08", 2026, 3, 9, 1), ("2026-11-01", 2026, 11, 2, 1),
+            ("2026-02-30", 2026, 3, 5, 0)
+        ] {
+            var state = ReadingPlanState(selectedPlanIDs: ["bundled:1"], progressByPlan: ["bundled:1": 0],
+                                         lastAdvancedReadingDay: previous)
+            let date = try XCTUnwrap(calendar.date(from: DateComponents(year: year, month: month, day: day)))
+            DailyProgress.advance(&state, catalog: catalog, now: date, calendar: calendar)
+            XCTAssertEqual(state.progressByPlan["bundled:1"], expected, previous)
+            XCTAssertEqual(state.lastAdvancedReadingDay, DailyProgress.dayIdentifier(date, calendar: calendar))
+        }
+    }
+
+    @MainActor
+    func testSelectionAndManualEditAfterGapStartFromToday() async throws {
+        let repo = repository()
+        let (prefs, name) = defaults()
+        defer { prefs.removePersistentDomain(forName: name) }
+        let store = ReadingPlanStore(repository: repo, cloud: OfflineReadingPlanCloud(), preferences: prefs)
+        let previous = calendar.date(byAdding: .day, value: -2, to: today)!
+        try seed(repo, previousDate: previous)
+        await store.changeMembership(.active, for: "bundled:2")
+        XCTAssertEqual(store.state.progressByPlan, ["bundled:1": 2, "bundled:2": 0])
+        try repo.updateState { $0.lastAdvancedReadingDay = DailyProgress.dayIdentifier(previous, calendar: calendar) }
+        await store.setDay(0, for: "bundled:1")
+        XCTAssertEqual(try repo.advance(now: today, calendar: calendar).envelope.state.progressByPlan,
+                       ["bundled:1": 0, "bundled:2": 2])
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today)!
+        XCTAssertEqual(try repo.advance(now: tomorrow, calendar: calendar).envelope.state.progressByPlan["bundled:1"], 1)
     }
 
     func testManualChangesAreClampedAndNotAdvancedAgainToday() throws {
@@ -145,13 +222,53 @@ final class Bible_Reading_PlanTests: XCTestCase {
         XCTAssertEqual(try repo.load().envelope.state.progressByPlan["bundled:1"], 2)
     }
 
-    func testMissingPlansKeepSelectionAndSkipAdvancement() throws {
+    func testMissingPlanCountsDaysAndClampsWhenDownloaded() throws {
         let repo = repository()
-        try seed(repo)
-        _ = try repo.updateState { $0.selectedPlanIDs.append("imported:missing"); $0.progressByPlan["imported:missing"] = 8 }
+        let id = try PlanCodec.importedID(for: plans[0])
+        try seed(repo, previousDate: calendar.date(byAdding: .day, value: -4, to: today))
+        try repo.updateState { $0.selectedPlanIDs.append(id); $0.progressByPlan[id] = 1 }
         let state = try repo.advance(now: today, calendar: calendar).envelope.state
-        XCTAssertTrue(state.selectedPlanIDs.contains("imported:missing"))
-        XCTAssertEqual(state.progressByPlan["imported:missing"], 8)
+        XCTAssertTrue(state.selectedPlanIDs.contains(id))
+        XCTAssertEqual(state.progressByPlan[id], 5)
+        let record = ImportedPlanRecord(id: id, plan: plans[0], deleted: false, modifiedAt: today, pending: false)
+        let restored = try repo.merge(imports: [record])
+        XCTAssertEqual(restored.envelope.state.progressByPlan[id], 2)
+    }
+
+    func testCloudCatchUpDoesNotDoubleCountLocalLegacyProgress() throws {
+        let repo = repository()
+        try seed(repo, previousDate: today)
+        try repo.updateState {
+            $0.unresolvedSelectedIDs = [42]
+            $0.unresolvedProgress[42] = 8
+        }
+        var remote = try repo.load().envelope
+        remote.modifiedAt = today.addingTimeInterval(10)
+        remote.state.unresolvedSelectedIDs = []
+        remote.state.unresolvedProgress = [:]
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+        remote.state.lastAdvancedReadingDay = DailyProgress.dayIdentifier(yesterday, calendar: calendar)
+        let merged = try repo.merge(state: remote)
+        XCTAssertEqual(merged.envelope.state.progressByPlan["bundled:1"], 1)
+        XCTAssertEqual(merged.envelope.state.unresolvedProgress[42], 8)
+    }
+
+    func testPreUploadCloudMergeCatchesUpNewerRevisionWithOldCheckpoint() async throws {
+        let repo = repository()
+        try seed(repo, previousDate: today)
+        var remote = try repo.load().envelope
+        remote.modifiedAt = today.addingTimeInterval(10)
+        let previous = calendar.date(byAdding: .day, value: -2, to: today)!
+        remote.state.lastAdvancedReadingDay = DailyProgress.dayIdentifier(previous, calendar: calendar)
+        let cloud = FakeReadingPlanCloud()
+        await cloud.setState(remote)
+        let coordinator = ReadingPlanSyncCoordinator(repository: repo, cloud: cloud)
+        let result = try await coordinator.uploadPending()
+        XCTAssertEqual(result.envelope.state.progressByPlan["bundled:1"], 2)
+        XCTAssertEqual(result.envelope.state.lastAdvancedReadingDay, DailyProgress.dayIdentifier(today, calendar: calendar))
+        let uploaded = try await cloud.fetchState()
+        XCTAssertEqual(uploaded, result.envelope)
+        XCTAssertFalse(result.statePending)
     }
 
     func testMigrationBacksUpStateAndFilesAndPreservesCheckpoint() throws {
@@ -420,25 +537,6 @@ final class Bible_Reading_PlanTests: XCTestCase {
         XCTAssertEqual(DailyProgress.dayIdentifier(beforeMidnight, calendar: calendar), "2026-10-31")
         XCTAssertEqual(DailyProgress.dayIdentifier(afterMidnight, calendar: calendar), "2026-11-01")
         XCTAssertEqual(calendar.dateInterval(of: .day, for: afterMidnight)?.duration, 25 * 3600)
-    }
-
-    @MainActor
-    func testRapidPickerGesturesPublishImmediatelyAndPersistLatestDay() async throws {
-        let repo = repository()
-        try seed(repo, previousDate: today)
-        let (prefs, name) = defaults()
-        defer { prefs.removePersistentDomain(forName: name) }
-        let store = ReadingPlanStore(repository: repo, cloud: FakeReadingPlanCloud(), preferences: prefs)
-        await store.activate(now: today, calendar: calendar)
-        store.chooseDay(1, for: "bundled:1")
-        XCTAssertEqual(store.reading(for: "bundled:1")?.dayIndex, 1)
-        store.chooseDay(0, for: "bundled:1")
-        store.chooseDay(2, for: "bundled:1")
-        XCTAssertEqual(store.reading(for: "bundled:1")?.dayIndex, 2)
-        await Task.yield()
-        await store.activate(now: today, calendar: calendar)
-        XCTAssertEqual(store.reading(for: "bundled:1")?.dayIndex, 2)
-        XCTAssertEqual(try repo.load().envelope.state.progressByPlan["bundled:1"], 2)
     }
 
     @MainActor
