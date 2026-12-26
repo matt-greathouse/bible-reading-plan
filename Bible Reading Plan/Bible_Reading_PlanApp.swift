@@ -29,6 +29,9 @@ struct Bible_Reading_PlanApp: App {
                     #endif
                     await store.activate()
                 }
+                .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+                    if scenePhase == .active { Task { await store.activate() } }
+                }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active { Task { await store.activate() } }
                 }

@@ -99,7 +99,11 @@ final class ReadingPlanStore: ObservableObject {
             store.isWorking = true
             defer { store.isWorking = false }
             do {
-                store.publish(try await Task.detached { try repository.load() }.value, reconcileReminders: false)
+                // Show today's reading immediately without superseding a pending cloud edit.
+                var local = try await Task.detached { try repository.load() }.value
+                DailyProgress.advance(&local.envelope.state, catalog: local.catalog(bundled: repository.bundled),
+                                      now: now, calendar: calendar)
+                store.publish(local, reconcileReminders: false)
                 await store.reconcileReminders()
                 store.syncStatus = "Syncing…"
                 var syncError: Error?
@@ -131,7 +135,7 @@ final class ReadingPlanStore: ObservableObject {
     func select(_ id: String, enabled: Bool) async {
         if isPreview { Self.editSelection(&state, id: id, enabled: enabled); await reconcileReminders(); return }
         await mutate { repository in
-            try repository.updateState { Self.editSelection(&$0, id: id, enabled: enabled) }
+            try repository.editToday { Self.editSelection(&$0, id: id, enabled: enabled) }
         }
     }
 
@@ -147,7 +151,7 @@ final class ReadingPlanStore: ObservableObject {
         Task {
             if !isPreview {
                 await mutate({ repository in
-                    try repository.updateState { $0.progressByPlan[id] = day }
+                    try repository.editToday { $0.progressByPlan[id] = day }
                 }, onlyIf: { $0.pendingPickerDays[id]?.token == token })
             }
             if pendingPickerDays[id]?.token == token {
@@ -159,7 +163,7 @@ final class ReadingPlanStore: ObservableObject {
 
     func setDay(_ index: Int, for id: String) async {
         if isPreview { state.progressByPlan[id] = index; return }
-        await mutate { repository in try repository.updateState { $0.progressByPlan[id] = index } }
+        await mutate { repository in try repository.editToday { $0.progressByPlan[id] = index } }
     }
 
     func importPlan(from url: URL) async {
@@ -183,8 +187,9 @@ final class ReadingPlanStore: ObservableObject {
 
     private nonisolated static func editSelection(_ state: inout ReadingPlanState, id: String, enabled: Bool) {
         if enabled {
-            if !state.selectedPlanIDs.contains(id) { state.selectedPlanIDs.append(id) }
-            if state.progressByPlan[id] == nil { state.progressByPlan[id] = 0 }
+            guard !state.selectedPlanIDs.contains(id) else { return }
+            state.selectedPlanIDs.append(id)
+            state.progressByPlan[id] = 0
         } else {
             state.selectedPlanIDs.removeAll { $0 == id }
             state.progressByPlan.removeValue(forKey: id)

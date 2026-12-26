@@ -307,9 +307,9 @@ final class ReadingReminderTests: XCTestCase {
         }
         let store = ReadingPlanStore(repository: repository, cloud: OfflineReadingPlanCloud(), preferences: preferences, notificationClient: client)
         await store.prepareReadingRoute()
-        XCTAssertEqual(store.reading(for: "bundled:1")?.dayIndex, 1)
+        XCTAssertEqual(store.reading(for: "bundled:1")?.dayIndex, 2)
         await store.prepareReadingRoute()
-        XCTAssertEqual(store.reading(for: "bundled:1")?.dayIndex, 1)
+        XCTAssertEqual(store.reading(for: "bundled:1")?.dayIndex, 2)
         XCTAssertNil(store.reading(for: "missing"))
     }
 }
