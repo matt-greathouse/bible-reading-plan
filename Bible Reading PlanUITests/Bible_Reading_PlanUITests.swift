@@ -4,10 +4,9 @@ final class Bible_Reading_PlanUITests: XCTestCase {
     override func setUpWithError() throws { continueAfterFailure = false }
 
     @MainActor
-    private func launch(fullCatalog: Bool = false) -> XCUIApplication {
+    private func launch() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing", "--reset-test-state"]
-        if fullCatalog { app.launchArguments.append("--full-catalog") }
         app.launchEnvironment["UITEST_SESSION"] = UUID().uuidString
         app.launch()
         return app
@@ -15,23 +14,16 @@ final class Bible_Reading_PlanUITests: XCTestCase {
 
     @MainActor
     func testSelectionDayImportAndDeletion() throws {
-        let app = launch()
-        let manage = app.buttons["manage-plans"]
-        XCTAssertTrue(manage.waitForExistence(timeout: 10))
-        manage.tap()
-        add("bundled:1", in: app)
+        let app = launchWithPlans()
         app.buttons["manage-bundled:1"].tap()
         let wheel = app.pickerWheels.firstMatch
         XCTAssertTrue(wheel.waitForExistence(timeout: 5))
-        wheel.adjust(toPickerWheelValue: "Day 3: John 3")
-        let selectedDay = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Day 3: John 3"), object: wheel)
+        wheel.adjust(toPickerWheelValue: "Day 3: Joshua 1–5")
+        let selectedDay = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Day 3: Joshua 1–5"), object: wheel)
         XCTAssertEqual(XCTWaiter.wait(for: [selectedDay], timeout: 5), .completed)
 
         app.buttons["save-plan"].tap()
-        let fixture = app.buttons["import-test-fixture"]
-        for _ in 0..<5 where !fixture.isHittable { app.swipeUp() }
-        XCTAssertTrue(fixture.isHittable)
-        fixture.tap()
+        tap(app.buttons["import-test-fixture"], in: app)
         let imported = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "preview-imported:")).firstMatch
         XCTAssertTrue(imported.waitForExistence(timeout: 5))
         imported.tap()
@@ -39,16 +31,14 @@ final class Bible_Reading_PlanUITests: XCTestCase {
         app.buttons["View"].tap()
         let manageImport = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "manage-imported:")).firstMatch
         manageImport.tap()
-        let delete = app.buttons["Delete Imported Plan"]
-        reveal(delete, in: app)
-        delete.tap()
+        tap(app.buttons["Delete Imported Plan"], in: app)
         let confirmation = app.alerts["Delete Imported Plan?"]
         XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
         confirmation.buttons["Delete"].tap()
         XCTAssertTrue(manageImport.waitForNonExistence(timeout: 5))
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.staticTexts["John 3"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Joshua 1–5"].waitForExistence(timeout: 5))
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Today’s Readings after manual day change"
         screenshot.lifetime = .keepAlways
@@ -57,14 +47,9 @@ final class Bible_Reading_PlanUITests: XCTestCase {
 
     @MainActor
     func testPreferredBibleAppPersistsAndChangesReadingAction() throws {
-        let app = launch()
-        app.buttons["manage-plans"].tap()
-        add("bundled:1", in: app)
+        let app = launchWithPlans()
         app.buttons["plan-settings"].tap()
-        let picker = app.buttons["preferred-bible-app"]
-        for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
-        XCTAssertTrue(picker.waitForExistence(timeout: 5))
-        picker.tap()
+        tap(app.buttons["preferred-bible-app"], in: app)
         app.buttons["Logos"].tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -77,15 +62,13 @@ final class Bible_Reading_PlanUITests: XCTestCase {
 
     @MainActor
     func testReadingActionKeepsPassageVisibleWhenBibleAppCannotOpen() throws {
-        let app = launch()
-        app.buttons["manage-plans"].tap()
-        add("bundled:1", in: app)
+        let app = launchWithPlans()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         let read = app.buttons["Read in YouVersion"]
         XCTAssertTrue(read.waitForExistence(timeout: 5))
         read.tap()
         XCTAssertTrue(app.staticTexts["Couldn’t open YouVersion. Try another Bible app or copy the passage."].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["John 1"].exists)
+        XCTAssertTrue(app.staticTexts["Romans 1–2"].exists)
         XCTAssertTrue(app.buttons["Open in Logos"].exists)
         XCTAssertTrue(app.buttons["Copy Passage"].exists)
         app.buttons["Copy Passage"].tap()
@@ -93,25 +76,21 @@ final class Bible_Reading_PlanUITests: XCTestCase {
 
     @MainActor
     func testReminderSaveCancelAndWeekdayValidation() throws {
-        let app = launch()
-        app.buttons["manage-plans"].tap()
-        add("bundled:1", in: app)
+        let app = launchWithPlans()
         let reminder = app.buttons["manage-bundled:1"]
         XCTAssertTrue(reminder.waitForExistence(timeout: 5))
         reminder.tap()
         let toggle = app.switches["reminder-enabled"]
-        reveal(toggle, in: app)
-        toggle.switches.firstMatch.tap()
+        tap(toggle.switches.firstMatch, in: app)
         app.buttons["Cancel"].tap()
         reminder.tap()
-        reveal(toggle, in: app)
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "0")
-        toggle.switches.firstMatch.tap()
+        tap(toggle.switches.firstMatch, in: app)
         XCTAssertEqual(toggle.value as? String, "1")
         for day in 1...7 {
             let weekday = app.switches["reminder-weekday-\(day)"]
-            for _ in 0..<3 where !weekday.isHittable { app.swipeUp() }
-            weekday.switches.firstMatch.tap()
+            tap(weekday.switches.firstMatch, in: app)
         }
         XCTAssertFalse(app.buttons["save-plan"].isEnabled)
         app.switches["reminder-weekday-7"].switches.firstMatch.tap()
@@ -119,7 +98,7 @@ final class Bible_Reading_PlanUITests: XCTestCase {
         XCTAssertTrue(reminder.waitForExistence(timeout: 5))
         XCTAssertTrue(app.navigationBars["Plan Settings"].waitForNonExistence(timeout: 5))
         reminder.tap()
-        reveal(toggle, in: app)
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "1")
         XCTAssertEqual(app.switches["reminder-weekday-7"].value as? String, "1")
         app.buttons["Cancel"].tap()
@@ -127,30 +106,23 @@ final class Bible_Reading_PlanUITests: XCTestCase {
 
     @MainActor
     func testWarmRouteDismissesManagePlansAndFocusesSelectedReading() throws {
-        let app = launch()
-        app.buttons["manage-plans"].tap()
-        add("bundled:1", in: app)
-        add("bundled:2", in: app)
+        let app = launchWithPlans(2)
         let route = app.buttons["open-test-reading-route"]
-        for _ in 0..<8 where !route.isHittable { app.swipeUp() }
-        route.tap()
+        tap(route, in: app)
         XCTAssertTrue(app.buttons["manage-plans"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Psalms and Proverbs"].isHittable)
+        XCTAssertTrue(app.staticTexts["Basic Reading Plan"].isHittable)
         XCTAssertTrue(app.buttons["Read in YouVersion"].firstMatch.exists)
     }
 
     @MainActor
     func testColdRouteReturnsToReadingAndMissingRouteExplainsFailure() throws {
-        let app = launch()
-        app.buttons["manage-plans"].tap()
-        add("bundled:1", in: app)
-        add("bundled:2", in: app)
+        let app = launchWithPlans(2)
         app.terminate()
         app.launchArguments.removeAll { $0 == "--reset-test-state" }
         app.launchEnvironment["UITEST_READING_ROUTE"] = "bundled:2"
         app.launch()
-        XCTAssertTrue(app.staticTexts["Psalms and Proverbs"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Psalms and Proverbs"].isHittable)
+        XCTAssertTrue(app.staticTexts["Basic Reading Plan"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Basic Reading Plan"].isHittable)
         XCTAssertTrue(app.buttons["Read in YouVersion"].firstMatch.exists)
         XCTAssertFalse(app.alerts.firstMatch.exists)
         app.terminate()
@@ -161,30 +133,31 @@ final class Bible_Reading_PlanUITests: XCTestCase {
     }
 
     @MainActor
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+    private func tap(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<7 where !element.isHittable { app.swipeUp() }
         XCTAssertTrue(element.isHittable)
+        element.tap()
     }
 
     @MainActor
-    private func add(_ id: String, in app: XCUIApplication) {
-        app.segmentedControls.buttons["Discover Plans"].tap()
-        let all = app.buttons["all-plans"]
-        if all.waitForExistence(timeout: 1) { all.tap() }
-        let preview = app.buttons["preview-" + id]
-        reveal(preview, in: app)
-        preview.tap()
-        let add = app.buttons["primary-" + id]
-        reveal(add, in: app)
-        add.tap()
-        XCTAssertTrue(app.buttons["View"].waitForExistence(timeout: 5))
-        app.buttons["View"].tap()
-        XCTAssertTrue(app.buttons["manage-" + id].waitForExistence(timeout: 5))
+    private func launchWithPlans(_ count: Int = 1) -> XCUIApplication {
+        let app = launch()
+        app.buttons["discover-empty"].tap()
+        app.buttons["all-plans"].tap()
+        for index in 1...count {
+            if index > 1 { app.segmentedControls.buttons["Discover Plans"].tap() }
+            let id = "bundled:\(index)"
+            tap(app.buttons["preview-" + id], in: app)
+            tap(app.buttons["primary-" + id], in: app)
+            app.buttons["View"].tap()
+            XCTAssertTrue(app.buttons["manage-" + id].waitForExistence(timeout: 5))
+        }
+        return app
     }
 
     @MainActor
     func testDiscoveryFiltersAndPreviewDoNotSelect() throws {
-        let app = launch(fullCatalog: true)
+        let app = launch()
         app.buttons["discover-empty"].tap()
         app.buttons["1–7 days"].tap()
         app.buttons["topic-Life & Faith"].tap()
@@ -209,26 +182,21 @@ final class Bible_Reading_PlanUITests: XCTestCase {
 
     @MainActor
     func testPauseUndoResumeAndConfirmedRemoval() throws {
-        let app = launch()
-        app.buttons["manage-plans"].tap()
-        add("bundled:1", in: app)
+        let app = launchWithPlans()
         let manage = app.buttons["manage-bundled:1"]
         let pause = app.buttons["pause-plan"]
         for action in ["Undo", "resume-bundled:1"] {
             manage.tap()
-            reveal(pause, in: app)
-            pause.tap()
+            tap(pause, in: app)
             XCTAssertTrue(app.buttons[action].waitForExistence(timeout: 5))
             app.buttons[action].tap()
             XCTAssertTrue(app.buttons["View"].waitForExistence(timeout: 5))
             app.buttons["View"].tap()
         }
         manage.tap()
-        let remove = app.buttons["Remove from My Plans"]
-        reveal(remove, in: app)
-        remove.tap()
+        tap(app.buttons["Remove from My Plans"], in: app)
         app.alerts.buttons["Cancel"].tap()
-        remove.tap()
+        app.buttons["Remove from My Plans"].tap()
         app.alerts.buttons["Remove"].tap()
         XCTAssertTrue(manage.waitForNonExistence(timeout: 5))
         XCTAssertFalse(app.buttons["resume-bundled:1"].exists)

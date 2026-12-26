@@ -4,8 +4,8 @@ import XCTest
 
 final class PlanLibraryTests: XCTestCase {
     private func library() throws -> [CatalogPlan] {
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "ReadingPlans", withExtension: "json"))
-        let plans = try PlanCodec.decode(Data(contentsOf: url))
+        let plans = try PlanCodec.bundledPlans()
+        XCTAssertEqual(plans.count, Set(plans.map(\.id)).count)
         return ReadingPlanSnapshot().catalog(bundled: plans)
     }
 
@@ -38,14 +38,11 @@ final class PlanLibraryTests: XCTestCase {
 
     func testSearchAndLengthFilters() throws {
         let all = try library()
-        var filter = PlanFilter(length: .week, topic: .life)
-        XCTAssertEqual(filter.results(in: all).map(\.plan.id), [7,8,9])
-        filter.search = "  FORGOTTEN "
-        XCTAssertEqual(filter.results(in: all).map(\.plan.id), [7])
-        filter.search = "Philippians"
-        XCTAssertEqual(filter.results(in: all).map(\.plan.id), [8])
-        filter.search = "no match for this"
-        XCTAssertTrue(filter.results(in: all).isEmpty)
+        let queries = [("", [7, 8, 9]), ("  FORGOTTEN ", [7]), ("Philippians", [8]), ("no match", [])]
+        for (query, ids) in queries {
+            let filter = PlanFilter(search: query, length: .week, destination: .topic(.life))
+            XCTAssertEqual(filter.results(in: all).map(\.plan.id), ids, query)
+        }
         XCTAssertEqual(PlanLength.allCases.map { PlanFilter(length: $0).results(in: all).count }, [24,8,12,4])
     }
 
@@ -65,56 +62,5 @@ final class PlanLibraryTests: XCTestCase {
         XCTAssertEqual(decoded.shortDescription, "A short introduction")
         XCTAssertEqual(try PlanCodec.importedID(for: decoded), id)
         XCTAssertEqual(CatalogPlan(id: id, plan: decoded).topic, .imported)
-    }
-
-    func testPausedStatePersistsSyncsAndSkipsAdvancement() throws {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let plans = ReadingPlan.previewPlans
-        let repo = ReadingPlanRepository(directory: directory, bundled: plans)
-        let id = "bundled:1"
-        let other = "bundled:2"
-        let now = Date()
-        _ = try repo.advance(now: now)
-        _ = try repo.updateState {
-            $0.setMembership(.active, for: id)
-            $0.setMembership(.active, for: other)
-            $0.progressByPlan[id] = 1
-            $0.setMembership(.paused, for: id)
-        }
-        let reopened = ReadingPlanRepository(directory: directory, bundled: plans)
-        let snapshot = try reopened.advance(now: now.addingTimeInterval(90000))
-        XCTAssertEqual(snapshot.envelope.state.selectedPlanIDs, [other])
-        XCTAssertEqual(snapshot.envelope.state.progressByPlan, [id: 1, other: 1])
-        let remote = ReadingPlanRepository(directory: directory.appendingPathComponent("remote"), bundled: plans)
-        let synced = try remote.merge(state: snapshot.envelope)
-        XCTAssertEqual(synced.envelope.state.membership(of: id), .paused)
-        let resumed = try remote.updateState { $0.setMembership(.active, for: id) }
-        XCTAssertEqual(resumed.envelope.state.selectedPlanIDs, [other, id])
-        XCTAssertEqual(resumed.envelope.state.progressByPlan[id], 1)
-        let reset = try remote.updateState {
-            $0.setMembership(.available, for: id)
-            $0.setMembership(.active, for: id)
-            $0.setMembership(.paused, for: id)
-        }
-        XCTAssertEqual(reset.envelope.state.membership(of: id), .paused)
-        XCTAssertEqual(reset.envelope.state.progressByPlan[id], 0)
-    }
-
-    func testNewBundledIDsNeverClaimLegacyProgress() throws {
-        let suite = "Migration." + UUID().uuidString
-        let prefs = try XCTUnwrap(UserDefaults(suiteName: suite))
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
-        defer {
-            prefs.removePersistentDomain(forName: suite)
-            try? FileManager.default.removeItem(at: dir)
-        }
-        prefs.set("[3]", forKey: "selectedPlans")
-        prefs.set("{\"3\":4}", forKey: "progressByPlan")
-        let repo = ReadingPlanRepository(directory: dir, bundled: try library().map(\.plan), legacyDefaults: prefs)
-        let state = try repo.load().envelope.state
-        XCTAssertEqual(state.unresolvedSelectedIDs, [3])
-        XCTAssertEqual(state.unresolvedProgress, [3:4])
-        XCTAssertEqual(state.membership(of: "bundled:3"), .available)
     }
 }

@@ -34,11 +34,8 @@ final class ReadingPlanRepository: @unchecked Sendable {
     }
 
     static func live(isWidget: Bool = false) throws -> ReadingPlanRepository {
-        guard let container = AppGroup.container,
-              let url = Bundle.main.url(forResource: "ReadingPlans", withExtension: "json") else {
-            throw PlanError.storageUnavailable
-        }
-        let bundled = try PlanCodec.decode(Data(contentsOf: url))
+        guard let container = AppGroup.container else { throw PlanError.storageUnavailable }
+        let bundled = try PlanCodec.bundledPlans()
         var legacy = [container.appendingPathComponent("ImportedReadingPlans")]
         if !isWidget, let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
             legacy.append(documents.appendingPathComponent("ImportedReadingPlans"))
@@ -97,7 +94,9 @@ final class ReadingPlanRepository: @unchecked Sendable {
             guard !old.deleted else { return }
             snapshot.imports[id] = ImportedPlanRecord(id: id, plan: nil, deleted: true,
                                                       modifiedAt: nextDate(after: old.modifiedAt), pending: true)
-            removeSelection(id, from: &snapshot)
+            if snapshot.envelope.state.setMembership(.available, for: id) {
+                markStateChanged(&snapshot)
+            }
         }
     }
 
@@ -185,13 +184,6 @@ final class ReadingPlanRepository: @unchecked Sendable {
         max(clock(), (old ?? .distantPast).addingTimeInterval(0.001))
     }
 
-    private func removeSelection(_ id: String, from snapshot: inout ReadingPlanSnapshot) {
-        let before = snapshot.envelope.state
-        snapshot.envelope.state.selectedPlanIDs.removeAll { $0 == id }
-        snapshot.envelope.state.progressByPlan.removeValue(forKey: id)
-        if before != snapshot.envelope.state { markStateChanged(&snapshot) }
-    }
-
     private func normalize(_ snapshot: inout ReadingPlanSnapshot) {
         var seen = Set<String>()
         snapshot.envelope.state.selectedPlanIDs = snapshot.envelope.state.selectedPlanIDs.filter { seen.insert($0).inserted }
@@ -201,8 +193,7 @@ final class ReadingPlanRepository: @unchecked Sendable {
             }
         }
         for record in snapshot.imports.values where record.deleted {
-            snapshot.envelope.state.selectedPlanIDs.removeAll { $0 == record.id }
-            snapshot.envelope.state.progressByPlan.removeValue(forKey: record.id)
+            snapshot.envelope.state.setMembership(.available, for: record.id)
         }
     }
 

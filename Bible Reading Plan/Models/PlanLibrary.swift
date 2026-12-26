@@ -61,19 +61,28 @@ extension CatalogPlan {
     }
 }
 
+enum BrowseDestination: Equatable {
+    case topics, all, topic(PlanTopic)
+}
+
 struct PlanFilter {
     var search = ""
     var length = PlanLength.any
-    var topic: PlanTopic?
-    var showAll = false
+    var destination = BrowseDestination.topics
 
     var query: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
-    var browsingTopics: Bool { topic == nil && !showAll && query.isEmpty }
+    var browsingTopics: Bool { destination == .topics && query.isEmpty }
+
+    var title: String {
+        if case .topic(let topic) = destination { return topic.rawValue }
+        return query.isEmpty ? "All plans" : "Search results"
+    }
 
     func results(in plans: [CatalogPlan]) -> [CatalogPlan] {
         let text = query
-        return plans.filter {
-            (topic == nil || $0.topic == topic) && length.includes($0.plan.days.count) && $0.matches(text)
+        return plans.filter { item in
+            if case .topic(let topic) = destination, item.topic != topic { return false }
+            return length.includes(item.plan.days.count) && item.matches(text)
         }
     }
 }

@@ -13,7 +13,6 @@ final class ReadingPlanStore: ObservableObject {
     @Published private(set) var pendingCount = 0
     @Published private(set) var loadErrors: [String] = []
     @Published var errorMessage: String?
-    @Published private(set) var isWorking = false
 
     let reminders: ReadingReminderManager
     let preferences: UserDefaults
@@ -52,26 +51,20 @@ final class ReadingPlanStore: ObservableObject {
     }
 
     static func live() -> ReadingPlanStore {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--ui-testing") || NSClassFromString("XCTestCase") != nil {
-            let name = ProcessInfo.processInfo.environment["UITEST_SESSION"] ?? UUID().uuidString
-            let prefs = UserDefaults(suiteName: "BibleReadingPlan.UITests." + name)!
-            let root = FileManager.default.temporaryDirectory.appendingPathComponent("UITest-" + name)
-            if ProcessInfo.processInfo.arguments.contains("--reset-test-state") {
-                try? FileManager.default.removeItem(at: root)
-                prefs.removePersistentDomain(forName: "BibleReadingPlan.UITests." + name)
-            }
-            var bundled = ReadingPlan.previewPlans
-            if ProcessInfo.processInfo.arguments.contains("--full-catalog"),
-               let url = Bundle.main.url(forResource: "ReadingPlans", withExtension: "json"),
-               let library = try? PlanCodec.decode(Data(contentsOf: url)) {
-                bundled = library
-            }
-            let repository = ReadingPlanRepository(directory: root, bundled: bundled)
-            return ReadingPlanStore(repository: repository, cloud: OfflineReadingPlanCloud(), preferences: prefs, uiTesting: true)
-        }
-        #endif
         do {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("--ui-testing") || NSClassFromString("XCTestCase") != nil {
+                let name = ProcessInfo.processInfo.environment["UITEST_SESSION"] ?? UUID().uuidString
+                let prefs = UserDefaults(suiteName: "BibleReadingPlan.UITests." + name)!
+                let root = FileManager.default.temporaryDirectory.appendingPathComponent("UITest-" + name)
+                if ProcessInfo.processInfo.arguments.contains("--reset-test-state") {
+                    try? FileManager.default.removeItem(at: root)
+                    prefs.removePersistentDomain(forName: "BibleReadingPlan.UITests." + name)
+                }
+                let repository = try ReadingPlanRepository(directory: root, bundled: PlanCodec.bundledPlans())
+                return ReadingPlanStore(repository: repository, cloud: OfflineReadingPlanCloud(), preferences: prefs, uiTesting: true)
+            }
+            #endif
             return ReadingPlanStore(repository: try .live(), cloud: AppleReadingPlanCloud(),
                                     preferences: AppGroup.defaults, observeCloud: true,
                                     reloadWidgets: { WidgetCenter.shared.reloadAllTimelines() })
@@ -101,8 +94,6 @@ final class ReadingPlanStore: ObservableObject {
         guard !isPreview else { return }
         await enqueue { store in
             guard let repository = store.repository, let coordinator = store.coordinator else { return }
-            store.isWorking = true
-            defer { store.isWorking = false }
             do {
                 // Show today's reading immediately without superseding a pending cloud edit.
                 var local = try await Task.detached { try repository.load() }.value
@@ -184,8 +175,6 @@ final class ReadingPlanStore: ObservableObject {
     private func mutate(_ operation: @escaping @Sendable (ReadingPlanRepository) throws -> ReadingPlanSnapshot) async {
         await enqueue { store in
             guard let repository = store.repository else { return }
-            store.isWorking = true
-            defer { store.isWorking = false }
             do {
                 let snapshot = try await Task.detached { try operation(repository) }.value
                 let changed = store.lastSnapshot?.envelope != snapshot.envelope || store.lastSnapshot?.imports != snapshot.imports

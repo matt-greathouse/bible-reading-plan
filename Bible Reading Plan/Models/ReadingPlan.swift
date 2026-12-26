@@ -65,6 +65,13 @@ enum PlanError: LocalizedError {
 }
 
 enum PlanCodec {
+    static func bundledPlans() throws -> [ReadingPlan] {
+        guard let url = Bundle.main.url(forResource: "ReadingPlans", withExtension: "json") else {
+            throw PlanError.storageUnavailable
+        }
+        return try decode(Data(contentsOf: url))
+    }
+
     static func decode(_ data: Data) throws -> [ReadingPlan] {
         let decoder = JSONDecoder()
         let plans: [ReadingPlan]
@@ -132,19 +139,23 @@ struct ReadingPlanState: Codable, Equatable, Sendable {
         return progressByPlan[id] == nil ? .available : .paused
     }
 
-    mutating func setMembership(_ membership: PlanMembership, for id: String) {
-        switch membership {
+    @discardableResult
+    mutating func setMembership(_ next: PlanMembership, for id: String) -> Bool {
+        let current = membership(of: id)
+        guard current != next else { return false }
+        switch next {
         case .active:
-            if !selectedPlanIDs.contains(id) { selectedPlanIDs.append(id) }
-            if progressByPlan[id] == nil { progressByPlan[id] = 0 }
+            selectedPlanIDs.append(id)
+            if current == .available { progressByPlan[id] = 0 }
         case .paused:
-            guard selectedPlanIDs.contains(id) else { return }
-            if progressByPlan[id] == nil { progressByPlan[id] = 0 }
+            guard current == .active else { return false }
             selectedPlanIDs.removeAll { $0 == id }
+            if progressByPlan[id] == nil { progressByPlan[id] = 0 }
         case .available:
             selectedPlanIDs.removeAll { $0 == id }
-            progressByPlan.removeValue(forKey: id)
+            progressByPlan[id] = nil
         }
+        return true
     }
 }
 

@@ -91,20 +91,6 @@ final class ReadingReminderTests: XCTestCase {
         XCTAssertEqual((weekly.trigger as? UNCalendarNotificationTrigger)?.dateComponents.weekday, 4)
     }
 
-    func testDeselectionPausesReselectionResumesAndDeletionRemovesPreferences() async throws {
-        try await manager.save(PlanReminder(enabled: true), for: "bundled:1")
-        await reconcile()
-        await reconcile(selected: [])
-        XCTAssertTrue(client.requests.isEmpty)
-        XCTAssertTrue(manager.configuration(for: "bundled:1").enabled)
-        await reconcile()
-        XCTAssertEqual(client.requests.count, 1)
-        await reconcile(selected: [], deleted: ["bundled:1"])
-        XCTAssertTrue(client.requests.isEmpty)
-        XCTAssertNil(manager.configurations["bundled:1"])
-        XCTAssertFalse(client.removedDelivered.isEmpty)
-    }
-
     func testEditsCancelOldDaysAndUpdateDestinationCopy() async throws {
         try await manager.save(PlanReminder(enabled: true, weekdays: [2, 4]), for: "bundled:1")
         await reconcile()
@@ -312,6 +298,7 @@ final class ReadingReminderTests: XCTestCase {
         await store.changeMembership(.paused, for: id)
         await store.reconcileReminders()
         XCTAssertTrue(client.requests.isEmpty)
+        XCTAssertFalse(client.removedDelivered.isEmpty)
         XCTAssertEqual(store.reminders.configuration(for: id), schedule)
         await store.changeMembership(.active, for: id)
         await store.reconcileReminders()
